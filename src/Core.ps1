@@ -3,7 +3,65 @@ $script:AppDir     = Join-Path $env:LOCALAPPDATA 'MiOptimizador'
 $script:BackupFile = Join-Path $script:AppDir 'backup.clixml'
 $script:LogBox     = $null
 $script:UiReady    = $false
-$script:AppVersion = '1.4.0'   # se sube con cada cambio, así se ve si la app se actualizó
+$script:AppVersion = '1.4.1'   # se sube con cada cambio, así se ve si la app se actualizó
+
+# =====================================================================================================
+#  ZONA EDITABLE: PESTAÑA "COMANDOS"
+#
+#  Acá definís qué comandos aparecen en la pestaña y qué texto lleva la pestaña.
+#  Después de cambiar algo: guardá el archivo, corré .\Build.ps1 y subí el cambio (git push).
+#
+#  REGLAS
+#   - Cada comando es un bloque  @{ ... }  con estas claves:
+#        Nombre       lo que se ve en la lista
+#        Descripcion  texto chico debajo del nombre (dejalo '' si no querés)
+#        Tipo         'powershell'  o  'cmd'
+#        Marcado      $true = aparece ya marcado,  $false = desmarcado
+#        Comando      el comando. Una línea: entre comillas simples '...'
+#                     Varias líneas (solo PowerShell): entre  @'  y  '@  como en el ejemplo 3
+#   - Un comando por bloque. No hace falta poner comas entre los bloques.
+#   - Si el texto lleva una comilla simple ' escribila doble '' (ejemplo: 'It''s')
+#   - Un comando de tipo 'cmd' va en una sola línea (para encadenar usá  &  )
+#   - Nada que pida escribir una respuesta (Read-Host, pause, etc.): no tiene a dónde recibirla
+# =====================================================================================================
+
+# --- Textos de la pestaña ---
+$script:CommandsTab = @{
+    Menu          = 'Comandos'                                   # el texto del botón en la barra lateral
+    Titulo        = 'Comandos'                                   # el título grande de la página
+    Subtitulo     = 'Tus comandos, listos para ejecutar'         # la línea gris debajo del título
+    Pregunta      = '¿Querés ejecutar estos comandos?'           # el encabezado de la tarjeta de arriba
+    Texto         = 'Marcá los que quieras y tocá Ejecutar. Antes te muestro exactamente qué se va a correr, y el resultado queda en la pestaña Registro.'
+    BotonEjecutar = 'Ejecutar los marcados'                      # el texto del botón
+    Confirmar     = '¿Querés ejecutar estos comandos?'           # el título del cuadro de confirmación
+}
+
+# --- Tus comandos ---
+$script:HardcodedCommands = @(
+    @{
+        Nombre      = 'Activar windows'
+        Descripcion = 'Paso 1'
+        Tipo        = 'cmd'
+        Marcado     = $false
+        Comando     = 'slmgr /ipk W269N-WFGWX-YVC9B-4J6C9-T83GX'
+    }
+    @{
+        Nombre      = 'Activar windows'
+        Descripcion = 'Paso 2'
+        Tipo        = 'powershell'
+        Marcado     = $false
+        Comando     = 'slmgr /skms kms.digiboy.ir'
+    }
+    @{
+        Nombre      = 'Activar windows'
+        Descripcion = 'Muestra cómo se escribe un comando de varias líneas.'
+        Tipo        = 'powershell'
+        Marcado     = $false
+        Comando     = 'slmgr /ato'
+    }
+)
+
+# ===================================== FIN DE LA ZONA EDITABLE =====================================
 New-Item $script:AppDir -ItemType Directory -Force | Out-Null
 
 function Write-Log {

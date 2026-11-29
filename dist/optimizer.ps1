@@ -1716,29 +1716,6 @@ $script:Xaml = @'
       </Setter>
     </Style>
 
-    <!-- Cuadro de texto de vidrio -->
-    <Style x:Key="GlassTextBox" TargetType="TextBox">
-      <Setter Property="Foreground" Value="White"/>
-      <Setter Property="CaretBrush" Value="White"/>
-      <Setter Property="SelectionBrush" Value="#66FFFFFF"/>
-      <Setter Property="FontSize" Value="13"/>
-      <Setter Property="Padding" Value="12,9"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="TextBox">
-            <Border x:Name="Bd" CornerRadius="10" Background="#1AFFFFFF" BorderBrush="#40FFFFFF" BorderThickness="1">
-              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalScrollBarVisibility="Hidden"/>
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsKeyboardFocused" Value="True">
-                <Setter TargetName="Bd" Property="BorderBrush" Value="#99FFFFFF"/>
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
     <!-- Barra de scroll fina -->
     <Style TargetType="ScrollBar">
       <Setter Property="Width" Value="8"/>
@@ -1876,43 +1853,12 @@ $script:Xaml = @'
               <StackPanel Margin="0,0,10,0">
                 <Border Style="{StaticResource GlassCard}" Padding="22,18">
                   <StackPanel>
-                    <TextBlock Text="¿Querés ejecutar estos comandos?" FontSize="17" FontWeight="SemiBold"/>
-                    <TextBlock TextWrapping="Wrap" Foreground="#B3FFFFFF" FontSize="12.5" Margin="0,6,0,10"
-                               Text="Esta lista es tuya: agregá, quitá o editá los comandos a mano. Marcá los que quieras y tocá Ejecutar. Antes te muestro exactamente qué se va a correr, y el resultado queda en la pestaña Registro. Corren con permisos de administrador."/>
-                    <TextBlock x:Name="CmdFilePath" TextWrapping="Wrap" Foreground="#80FFFFFF" FontSize="11.5" Margin="0,0,0,14"/>
-                    <StackPanel Orientation="Horizontal">
-                      <Button x:Name="CmdRun" Style="{StaticResource GlassButton}" Content="Ejecutar los marcados" Margin="0,0,10,0"/>
-                      <Button x:Name="CmdOpen" Style="{StaticResource GlassButton}" Content="Abrir el archivo" Margin="0,0,10,0"/>
-                      <Button x:Name="CmdReload" Style="{StaticResource GlassButton}" Content="Recargar"/>
-                    </StackPanel>
+                    <TextBlock x:Name="CmdHeading" FontSize="17" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="CmdIntro" TextWrapping="Wrap" Foreground="#B3FFFFFF" FontSize="12.5" Margin="0,6,0,14"/>
+                    <Button x:Name="CmdRun" Style="{StaticResource GlassButton}" HorizontalAlignment="Left"/>
                   </StackPanel>
                 </Border>
-
-                <StackPanel x:Name="PanelComandos" Margin="0,16,0,0"/>
-
-                <TextBlock Text="Agregar un comando" FontSize="16" FontWeight="SemiBold" Margin="6,8,0,8"/>
-                <Border Style="{StaticResource GlassCard}" Padding="22,18" Margin="0,0,0,24">
-                  <StackPanel>
-                    <TextBlock Text="Nombre" Foreground="#B3FFFFFF" FontSize="12" Margin="2,0,0,5"/>
-                    <TextBox x:Name="CmdNewName" Style="{StaticResource GlassTextBox}"/>
-                    <TextBlock Text="Descripción (opcional)" Foreground="#B3FFFFFF" FontSize="12" Margin="2,12,0,5"/>
-                    <TextBox x:Name="CmdNewDesc" Style="{StaticResource GlassTextBox}"/>
-                    <TextBlock Text="Comando" Foreground="#B3FFFFFF" FontSize="12" Margin="2,12,0,5"/>
-                    <TextBox x:Name="CmdNewText" Style="{StaticResource GlassTextBox}" FontFamily="Consolas" AcceptsReturn="True"
-                             TextWrapping="Wrap" MinHeight="80" MaxHeight="160" VerticalScrollBarVisibility="Auto"/>
-                    <Grid Margin="0,14,0,0">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                      </Grid.ColumnDefinitions>
-                      <ToggleButton x:Name="CmdNewIsCmd" Style="{StaticResource Switch}" VerticalAlignment="Center"/>
-                      <TextBlock Grid.Column="1" Text="Es un comando de CMD (si no, se corre en PowerShell)" Foreground="#CCFFFFFF" FontSize="12.5"
-                                 VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"/>
-                      <Button x:Name="CmdAdd" Grid.Column="2" Style="{StaticResource GlassButton}" Content="Agregar" MinWidth="110"/>
-                    </Grid>
-                  </StackPanel>
-                </Border>
+                <StackPanel x:Name="PanelComandos" Margin="0,16,0,24"/>
               </StackPanel>
             </ScrollViewer>
             <Border x:Name="PageRegistro" Style="{StaticResource GlassCard}" Visibility="Collapsed" Padding="14">
@@ -2053,7 +1999,65 @@ $script:AppDir     = Join-Path $env:LOCALAPPDATA 'MiOptimizador'
 $script:BackupFile = Join-Path $script:AppDir 'backup.clixml'
 $script:LogBox     = $null
 $script:UiReady    = $false
-$script:AppVersion = '1.4.0'   # se sube con cada cambio, así se ve si la app se actualizó
+$script:AppVersion = '1.4.1'   # se sube con cada cambio, así se ve si la app se actualizó
+
+# =====================================================================================================
+#  ZONA EDITABLE: PESTAÑA "COMANDOS"
+#
+#  Acá definís qué comandos aparecen en la pestaña y qué texto lleva la pestaña.
+#  Después de cambiar algo: guardá el archivo, corré .\Build.ps1 y subí el cambio (git push).
+#
+#  REGLAS
+#   - Cada comando es un bloque  @{ ... }  con estas claves:
+#        Nombre       lo que se ve en la lista
+#        Descripcion  texto chico debajo del nombre (dejalo '' si no querés)
+#        Tipo         'powershell'  o  'cmd'
+#        Marcado      $true = aparece ya marcado,  $false = desmarcado
+#        Comando      el comando. Una línea: entre comillas simples '...'
+#                     Varias líneas (solo PowerShell): entre  @'  y  '@  como en el ejemplo 3
+#   - Un comando por bloque. No hace falta poner comas entre los bloques.
+#   - Si el texto lleva una comilla simple ' escribila doble '' (ejemplo: 'It''s')
+#   - Un comando de tipo 'cmd' va en una sola línea (para encadenar usá  &  )
+#   - Nada que pida escribir una respuesta (Read-Host, pause, etc.): no tiene a dónde recibirla
+# =====================================================================================================
+
+# --- Textos de la pestaña ---
+$script:CommandsTab = @{
+    Menu          = 'Comandos'                                   # el texto del botón en la barra lateral
+    Titulo        = 'Comandos'                                   # el título grande de la página
+    Subtitulo     = 'Tus comandos, listos para ejecutar'         # la línea gris debajo del título
+    Pregunta      = '¿Querés ejecutar estos comandos?'           # el encabezado de la tarjeta de arriba
+    Texto         = 'Marcá los que quieras y tocá Ejecutar. Antes te muestro exactamente qué se va a correr, y el resultado queda en la pestaña Registro.'
+    BotonEjecutar = 'Ejecutar los marcados'                      # el texto del botón
+    Confirmar     = '¿Querés ejecutar estos comandos?'           # el título del cuadro de confirmación
+}
+
+# --- Tus comandos ---
+$script:HardcodedCommands = @(
+    @{
+        Nombre      = 'Activar windows'
+        Descripcion = 'Paso 1'
+        Tipo        = 'cmd'
+        Marcado     = $false
+        Comando     = 'slmgr /ipk W269N-WFGWX-YVC9B-4J6C9-T83GX'
+    }
+    @{
+        Nombre      = 'Activar windows'
+        Descripcion = 'Paso 2'
+        Tipo        = 'powershell'
+        Marcado     = $false
+        Comando     = 'slmgr /skms kms.digiboy.ir'
+    }
+    @{
+        Nombre      = 'Activar windows'
+        Descripcion = 'Muestra cómo se escribe un comando de varias líneas.'
+        Tipo        = 'powershell'
+        Marcado     = $false
+        Comando     = 'slmgr /ato'
+    }
+)
+
+# ===================================== FIN DE LA ZONA EDITABLE =====================================
 New-Item $script:AppDir -ItemType Directory -Force | Out-Null
 
 function Write-Log {
@@ -3589,33 +3593,8 @@ $script:window.FindName('WzDoneClose').Add_Click({ $script:window.Close() })
 
 Show-WizardPage 'Restore'
 
-# ---------- Pestaña Comandos: lista propia, editable a mano ----------
-$script:CmdFile   = Join-Path $script:AppDir 'comandos.json'
+# ---------- Pestaña Comandos: lista fija, definida en la ZONA EDITABLE de src/Core.ps1 ----------
 $script:CmdChecks = @()
-
-function Get-DefaultCommands {
-    return @(
-        [pscustomobject]@{ Nombre = 'Vaciar la caché DNS'; Descripcion = 'Soluciona páginas que no cargan por datos viejos de DNS.'; Comando = 'ipconfig /flushdns'; Tipo = 'cmd' },
-        [pscustomobject]@{ Nombre = 'Ver el estado de los servicios de impresión'; Descripcion = 'Solo muestra información, no cambia nada.'; Comando = 'Get-Service Spooler, PrintNotify | Format-Table Name, Status, StartType -AutoSize'; Tipo = 'powershell' },
-        [pscustomobject]@{ Nombre = 'Ver los últimos puntos de restauración'; Descripcion = 'Solo muestra información, no cambia nada.'; Comando = 'Get-ComputerRestorePoint | Select-Object -Last 5 | Format-Table SequenceNumber, Description, CreationTime -AutoSize'; Tipo = 'powershell' }
-    )
-}
-
-function Save-Commands($List) {
-    $json = ConvertTo-Json -InputObject @($List) -Depth 5
-    # PowerShell 5.1 escribe ' & < > como \uXXXX: se deshace para que el archivo sea cómodo de editar a mano
-    $json = $json -replace '\\u0027', "'" -replace '\\u0026', '&' -replace '\\u003c', '<' -replace '\\u003e', '>'
-    [System.IO.File]::WriteAllText($script:CmdFile, $json, (New-Object System.Text.UTF8Encoding $true))
-}
-
-function Read-Commands {
-    if (-not (Test-Path $script:CmdFile)) { Save-Commands (Get-DefaultCommands) }
-    try { return @((Get-Content $script:CmdFile -Raw -Encoding UTF8) | ConvertFrom-Json) }
-    catch {
-        Write-Log "No se pudo leer comandos.json (revisá que el formato sea correcto): $($_.Exception.Message)"
-        return @()
-    }
-}
 
 function New-CommandRow($Cmd, [bool]$ShowSeparator) {
     $grid = New-Object Windows.Controls.Grid
@@ -3669,37 +3648,16 @@ function New-CommandRow($Cmd, [bool]$ShowSeparator) {
     $chip.Child = $chipText
     [void]$left.Children.Add($chip)
 
-    $right = New-Object Windows.Controls.StackPanel
-    $right.Orientation = 'Horizontal'
-    $right.VerticalAlignment = 'Center'
-    $right.Margin = [Windows.Thickness]::new(20, 0, 0, 0)
-
-    $rm = New-Object Windows.Controls.Button
-    $rm.Style = $script:window.FindResource('GlassButton')
-    $rm.Content = 'Quitar'
-    $rm.Margin = [Windows.Thickness]::new(0, 0, 14, 0)
-    $rm.Tag = $Cmd
-    $rm.Add_Click({
-        param($sender, $e)
-        $c = $sender.Tag
-        $ans = [Windows.MessageBox]::Show(('¿Quitar el comando "{0}" de la lista?' -f $c.Nombre), 'NurOptimizador', 'YesNo', 'Question')
-        if ($ans -ne 'Yes') { return }
-        $rest = @(Read-Commands | Where-Object { -not ($_.Nombre -eq $c.Nombre -and $_.Comando -eq $c.Comando) })
-        Save-Commands $rest
-        Show-Commands
-    })
-
     $sw = New-Object Windows.Controls.Primitives.ToggleButton
     $sw.Style = $script:window.FindResource('Switch')
     $sw.VerticalAlignment = 'Center'
+    $sw.Margin = [Windows.Thickness]::new(20, 0, 0, 0)
     $sw.Tag = $Cmd
-    $sw.IsChecked = $false
+    $sw.IsChecked = [bool]$Cmd.Marcado
 
-    [void]$right.Children.Add($rm)
-    [void]$right.Children.Add($sw)
-    [Windows.Controls.Grid]::SetColumn($right, 1)
+    [Windows.Controls.Grid]::SetColumn($sw, 1)
     [void]$grid.Children.Add($left)
-    [void]$grid.Children.Add($right)
+    [void]$grid.Children.Add($sw)
 
     $row = New-Object Windows.Controls.Border
     $row.Padding = [Windows.Thickness]::new(20, 14, 20, 14)
@@ -3716,11 +3674,10 @@ function Show-Commands {
     $panel = $script:window.FindName('PanelComandos')
     $panel.Children.Clear()
     $script:CmdChecks = @()
-    $script:window.FindName('CmdFilePath').Text = "Archivo: $($script:CmdFile)"
-    $cmds = @(Read-Commands)
+    $cmds = @($script:HardcodedCommands)
     if ($cmds.Count -eq 0) {
         $empty = New-Object Windows.Controls.TextBlock
-        $empty.Text = 'No hay comandos en la lista. Agregá uno abajo o editá el archivo y tocá Recargar.'
+        $empty.Text = 'No hay comandos todavía. Agregalos en la ZONA EDITABLE de src/Core.ps1.'
         $empty.Foreground = Get-Brush '#B3FFFFFF'
         $empty.TextWrapping = 'Wrap'
         $empty.Margin = [Windows.Thickness]::new(6, 0, 0, 0)
@@ -3742,20 +3699,20 @@ function Show-Commands {
 # Corre un comando en un proceso aparte (así no puede tumbar la app), captura lo que imprime y lo pasa al Registro
 function Invoke-UserCommand($Cmd) {
     Write-Log "Ejecutando: $($Cmd.Nombre)"
-    $id     = [guid]::NewGuid().ToString('N')
-    $outF   = Join-Path $env:TEMP "nur-cmd-$id.out"
-    $errF   = Join-Path $env:TEMP "nur-cmd-$id.err"
+    $id   = [guid]::NewGuid().ToString('N')
+    $outF = Join-Path $env:TEMP "nur-cmd-$id.out"
+    $errF = Join-Path $env:TEMP "nur-cmd-$id.err"
     try {
         if ($Cmd.Tipo -eq 'cmd') {
-            $exe  = Join-Path $env:SystemRoot 'System32\cmd.exe'
+            $exe     = Join-Path $env:SystemRoot 'System32\cmd.exe'
             $argLine = '/c chcp 65001 >nul & ' + $Cmd.Comando
         }
         else {
-            $exe  = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-            $text = '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; ' + $Cmd.Comando
+            $exe     = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+            $text    = '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; ' + $Cmd.Comando
             $argLine = '-NoProfile -ExecutionPolicy Bypass -EncodedCommand ' + [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($text))
         }
-        $p  = Start-Process -FilePath $exe -ArgumentList $argLine -NoNewWindow -PassThru -RedirectStandardOutput $outF -RedirectStandardError $errF
+        $p = Start-Process -FilePath $exe -ArgumentList $argLine -NoNewWindow -PassThru -RedirectStandardOutput $outF -RedirectStandardError $errF
         $null = $p.Handle      # sin esto, ExitCode puede salir vacío en procesos que terminan rápido
         $sw = [System.Diagnostics.Stopwatch]::StartNew()
         while (-not $p.HasExited) {
@@ -3788,39 +3745,20 @@ function Invoke-SelectedCommands {
         if ($cmdText.Length -gt 220) { $cmdText = $cmdText.Substring(0, 220) + '...' }
         "- $($_.Nombre)`n    $cmdText"
     }) -join "`n`n"
-    $ans = [Windows.MessageBox]::Show("¿Querés ejecutar estos comandos?`n`n$list`n`nVan a correr con permisos de administrador.", 'NurOptimizador', 'YesNo', 'Question')
+    $ans = [Windows.MessageBox]::Show("$($script:CommandsTab.Confirmar)`n`n$list`n`nVan a correr con permisos de administrador.", 'NurOptimizador', 'YesNo', 'Question')
     if ($ans -ne 'Yes') { return }
     foreach ($c in $sel) { Invoke-UserCommand $c }
     Write-Log 'Comandos terminados.'
     $script:Nav['Registro'].IsChecked = $true      # mostrar el resultado
 }
 
+# Textos de la pestaña, tomados de la ZONA EDITABLE
+$script:window.FindName('NavComandos').Content = [string]$script:CommandsTab.Menu
+$script:PageInfo['Comandos'] = @([string]$script:CommandsTab.Titulo, [string]$script:CommandsTab.Subtitulo)
+$script:window.FindName('CmdHeading').Text = [string]$script:CommandsTab.Pregunta
+$script:window.FindName('CmdIntro').Text   = [string]$script:CommandsTab.Texto
+$script:window.FindName('CmdRun').Content  = [string]$script:CommandsTab.BotonEjecutar
 $script:window.FindName('CmdRun').Add_Click({ Invoke-SelectedCommands })
-$script:window.FindName('CmdReload').Add_Click({ Show-Commands })
-$script:window.FindName('CmdOpen').Add_Click({
-    if (-not (Test-Path $script:CmdFile)) { Save-Commands (Get-DefaultCommands) }
-    Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\notepad.exe') -ArgumentList ('"' + $script:CmdFile + '"')
-})
-$script:window.FindName('CmdAdd').Add_Click({
-    $nameBox = $script:window.FindName('CmdNewName')
-    $descBox = $script:window.FindName('CmdNewDesc')
-    $textBox = $script:window.FindName('CmdNewText')
-    $isCmd   = $script:window.FindName('CmdNewIsCmd')
-    if (-not $nameBox.Text.Trim() -or -not $textBox.Text.Trim()) {
-        [void][Windows.MessageBox]::Show('Falta el nombre o el comando.', 'NurOptimizador', 'OK', 'Information')
-        return
-    }
-    $all = @(Read-Commands)
-    $all += [pscustomobject]@{
-        Nombre      = $nameBox.Text.Trim()
-        Descripcion = $descBox.Text.Trim()
-        Comando     = $textBox.Text.Trim()
-        Tipo        = $(if ($isCmd.IsChecked) { 'cmd' } else { 'powershell' })
-    }
-    Save-Commands $all
-    $nameBox.Text = ''; $descBox.Text = ''; $textBox.Text = ''; $isCmd.IsChecked = $false
-    Show-Commands
-})
 Show-Commands
 
 # Versión visible: debajo del nombre (barra lateral y pantalla de inicio) y en el Registro
