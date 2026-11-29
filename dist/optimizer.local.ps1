@@ -1729,11 +1729,12 @@ $script:Xaml = @'
 
           <StackPanel x:Name="WzEdgeUpd" VerticalAlignment="Center" Margin="0,0,0,56" Visibility="Collapsed">
             <TextBlock x:Name="WzEdgeUpdNote" Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,0,0,12" Visibility="Collapsed"
-                       Foreground="{DynamicResource Nur.Warning.Text}"/>
+                      Foreground="{DynamicResource Nur.Warning.Text}"/>
             <TextBlock Text="¿Desactivar Edge sin desinstalarlo?" Style="{DynamicResource Nur.PageTitle}" TextWrapping="Wrap"/>
             <TextBlock Style="{DynamicResource Nur.Desc}" FontSize="14" Margin="0,8,0,24"
-                       Text="Deja Edge instalado pero apagado: sin IA, sin segundo plano, sin promociones y sin actualizaciones."/>
+                      Text="Deja Edge instalado pero apagado: sin IA, sin segundo plano, sin promociones y sin actualizaciones."/>
             <Button x:Name="WzEdgeUpdYes" Style="{DynamicResource Nur.Button.Primary}" Content="Desactivar Edge" Padding="16,10"/>
+            <Button x:Name="WzEdgeRetry" Style="{DynamicResource Nur.Button}" Content="Volver a intentarlo" Margin="0,10,0,0" Padding="16,10" Visibility="Collapsed"/>
             <Button x:Name="WzEdgeUpdNo" Style="{DynamicResource Nur.Button}" Content="Dejarlo como está" Margin="0,10,0,0" Padding="16,10"/>
           </StackPanel>
 
@@ -1750,6 +1751,54 @@ $script:Xaml = @'
               <Button x:Name="WzAppsInstall" Style="{DynamicResource Nur.Button.Primary}" Content="Instalar seleccionados" Margin="10,0,0,0"/>
             </StackPanel>
           </Grid>
+
+          <StackPanel x:Name="WzActivate" VerticalAlignment="Center" Margin="0,0,0,56" Visibility="Collapsed">
+            <Border Width="56" Height="56" CornerRadius="16" HorizontalAlignment="Left" Margin="0,0,0,18"
+                    Background="{DynamicResource Nur.Accent.Grad}" Effect="{DynamicResource Nur.Glow.Soft}">
+              <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource Nur.Icons}" FontSize="26"
+                        Foreground="{DynamicResource Nur.Accent.Text}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock Text="Activar Windows" Style="{DynamicResource Nur.PageTitle}"/>
+            <TextBlock x:Name="WzActStatus" Style="{DynamicResource Nur.Desc}" FontSize="14" Margin="0,8,0,0" FontWeight="SemiBold"/>
+            <TextBlock Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,6,0,24"
+                      Text="Este proceso configura la licencia correspondiente y verifica la activación del sistema de forma automática."/>
+            <Button x:Name="WzActApply" Style="{DynamicResource Nur.Button.Primary}" Content="Activar Windows" Padding="16,10"/>
+            <Button x:Name="WzActNext" Style="{DynamicResource Nur.Button}" Content="Continuar" Margin="0,10,0,0" Padding="16,10"/>
+          </StackPanel>
+
+          <!-- ==========================================================================================
+               PESTAÑA PERSONALIZADA DEL ASISTENTE (plantilla para editar)
+               - x:Name="WzCustom": el prefijo "Wz" + el nombre que se registra en UI.ps1 ('Custom').
+               - Visibility="Collapsed": arranca oculta; UI.ps1 la muestra con Show-WizardPage 'Custom'.
+               - VerticalAlignment="Center" + Margin inferior 56: la deja centrada en la ventana.
+               - Todo elemento que UI.ps1 necesite leer o cambiar tiene x:Name.
+               - Los estilos (Nur.PageTitle, Nur.Desc, Nur.Button...) vienen de Controls.xaml: no pongas colores a mano.
+               ========================================================================================== -->
+          <StackPanel x:Name="WzCustom" VerticalAlignment="Center" Margin="0,0,0,56" Visibility="Collapsed">
+
+            <!-- Ícono en cuadrado lima con glow. Cambiá el código del glifo (E945 = rayo) por otro de Segoe Fluent Icons. -->
+            <Border Width="56" Height="56" CornerRadius="16" HorizontalAlignment="Left" Margin="0,0,0,18"
+                    Background="{DynamicResource Nur.Accent.Grad}" Effect="{DynamicResource Nur.Glow.Soft}">
+              <TextBlock Text="&#xE945;" FontFamily="{DynamicResource Nur.Icons}" FontSize="26"
+                         Foreground="{DynamicResource Nur.Accent.Text}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+
+            <!-- Título fijo de la pestaña: editalo a gusto. -->
+            <TextBlock Text="Mi pestaña" Style="{DynamicResource Nur.PageTitle}"/>
+
+            <!-- Nombre y descripción del ajuste: los completa UI.ps1 (Show-CustomStep) leyendo tweaks.json. -->
+            <TextBlock x:Name="WzCustomName" Style="{DynamicResource Nur.Name}" FontSize="15" Margin="0,10,0,0" TextWrapping="Wrap"/>
+            <TextBlock x:Name="WzCustomDesc" Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,4,0,0"/>
+
+            <!-- Estado actual (Aplicado / No aplicado / mensajes). Lo escribe UI.ps1. -->
+            <TextBlock x:Name="WzCustomStatus" Style="{DynamicResource Nur.Desc}" FontSize="13" FontWeight="SemiBold" Margin="0,12,0,20"/>
+
+            <!-- Botón principal: ejecuta el ajuste. Para un botón secundario usá Style="Nur.Button". -->
+            <Button x:Name="WzCustomApply" Style="{DynamicResource Nur.Button.Primary}" Content="Aplicar" Padding="16,10"/>
+
+            <!-- Botón para seguir al paso siguiente. -->
+            <Button x:Name="WzCustomNext" Style="{DynamicResource Nur.Button}" Content="Continuar" Margin="0,10,0,0" Padding="16,10"/>
+          </StackPanel>
 
           <StackPanel x:Name="WzDone" VerticalAlignment="Center" Margin="0,0,0,56" Visibility="Collapsed">
             <TextBlock Text="Listo" Style="{DynamicResource Nur.PageTitle}"/>
@@ -3460,6 +3509,29 @@ function Enable-EdgeUpdateTasks {
     }
 }
 
+function Invoke-EdgeRemovalWithRetry {
+    for ($attempt = 1; $attempt -le 2; $attempt++) {
+        if (-not (Test-EdgeInstalled)) { return $true }
+        if ($attempt -eq 2) {
+            Write-Log '  Edge sigue instalado: reintentando quitarlo automáticamente (2.º intento)...'
+            $script:WzProgText.Text = 'Reintentando quitar Microsoft Edge (2 de 2)...'
+            Update-UI
+        }
+        try {
+            Remove-Edge
+        }
+        catch {
+            Write-Log "  Intento $attempt fallido al quitar Edge: $($_.Exception.Message)"
+        }
+        if (-not (Test-EdgeInstalled)) {
+            if ($attempt -eq 2) { Write-Log '  Edge se quitó en el segundo intento.' }
+            return $true
+        }
+    }
+    Write-Log '  No se pudo quitar Microsoft Edge tras 2 intentos.'
+    return $false
+}
+
 # ---------- Google Chrome ----------
 function Test-ChromeInstalled {
     $files = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe")
@@ -4244,7 +4316,7 @@ $script:InstalledNames = New-Object System.Collections.ArrayList
 $script:WzAppsList  = $script:window.FindName('WzAppsList')
 $script:WzDoneText  = $script:window.FindName('WzDoneText')
 $script:WzPages = @{}
-foreach ($n in 'Restore', 'Mode', 'Progress', 'Optional', 'Edge', 'EdgeUpd', 'Apps', 'Done') { $script:WzPages[$n] = $script:window.FindName("Wz$n") }
+foreach ($n in 'Restore', 'Mode', 'Progress', 'Optional', 'Edge', 'EdgeUpd', 'Apps', 'Activate', 'Done') { $script:WzPages[$n] = $script:window.FindName("Wz$n") }
 
 function Show-WizardPage([string]$Name) {
     foreach ($k in $script:WzPages.Keys) {
@@ -4308,7 +4380,7 @@ function Start-Batch([string[]]$Ids) {
     }
 }
 
-function Show-Done {
+function Show-DoneFinal {
     $txt = "Se aplicaron $($script:BatchOk) ajustes."
     if ($script:BatchFail.Count -gt 0) {
         $txt += "`n`nNo se pudieron aplicar ($($script:BatchFail.Count)): " + ($script:BatchFail -join ', ') + ".`nMirá la pestaña Registro del modo avanzado para ver el motivo."
@@ -4318,6 +4390,45 @@ function Show-Done {
     if ($script:SignOutNeeded) { $txt += "`n`nPara que se vea bien la flecha de los accesos directos, cerrá sesión y volvé a entrar." }
     $script:WzDoneText.Text = $txt
     Show-WizardPage 'Done'
+}
+
+# Última pestaña del modo rápido: activar Windows (estado, atajo a Configuración o clave propia). Después sigue la pantalla "Listo".
+function Get-WindowsActivated {
+    try {
+        $p = Get-CimInstance SoftwareLicensingProduct -Filter "ApplicationId='55c92734-d682-4d71-983e-d6ec3f16059f' AND PartialProductKey IS NOT NULL" -ErrorAction Stop | Select-Object -First 1
+        return [bool]($p -and $p.LicenseStatus -eq 1)
+    }
+    catch { return $null }
+}
+
+function Update-ActivateStatus {
+    $st = $script:window.FindName('WzActStatus')
+    $act = Get-WindowsActivated
+    if ($act -eq $true) {
+        $st.Text = 'Windows ya está activado.'
+        $st.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Nur.Success.Text')
+    }
+    elseif ($act -eq $false) {
+        $st.Text = 'Windows no está activado.'
+        $st.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Nur.Warning.Text')
+    }
+    else {
+        $st.Text = 'No se pudo comprobar el estado de activación.'
+        $st.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Nur.Text2')
+    }
+    return $act
+}
+
+
+# ==========================================================================================
+# PESTAÑA PERSONALIZADA DEL ASISTENTE (plantilla para editar)
+# Pantalla XAML: WzCustom (MainWindow.xaml). Aquí vive su lógica.
+# Qué hace: muestra un ajuste del modo avanzado (por su Id en tweaks.json) y lo aplica con un botón.
+# ==========================================================================================
+
+function Show-Done {
+    [void](Update-ActivateStatus)
+    Show-WizardPage 'Activate'
 }
 
 function New-OptionRow($Tweak, [bool]$ShowSeparator) {
@@ -4410,6 +4521,48 @@ function Complete-OptionalStage {
 function Show-EdgeQuestion {
     if (Test-EdgeInstalled) { Show-WizardPage 'Edge' } else { Show-Done }
 }
+
+function Complete-EdgeRemovalFlow {
+    if (-not (Test-EdgeInstalled)) {
+        $script:window.FindName('WzEdgeRetry').Visibility = 'Collapsed'
+        if (-not ((Test-ChromeInstalled) -or (Test-BraveInstalled))) { Show-AppsPage }
+        else { Show-Done }
+        return
+    }
+
+    $msg = 'No se pudo quitar Microsoft Edge tras 2 intentos (Windows lo protege en esta versión). Podés volver a intentarlo o desactivarlo.'
+    $script:WzEdgeUpdNote.Text = $msg
+    $script:WzEdgeUpdNote.Visibility = 'Visible'
+    $script:window.FindName('WzEdgeRetry').Visibility = 'Visible'
+    Show-NurToast -Message $msg -Kind Error -Seconds 5
+    Show-WizardPage 'EdgeUpd'
+}
+
+$script:window.FindName('WzEdgeYes').Add_Click({
+    $script:WzProgTitle.Text = 'Quitando Microsoft Edge...'
+    $script:WzProgText.Text  = 'Intento 1 de 2...'
+    Show-WizardPage 'Progress'
+    Update-UI
+    $null = Invoke-EdgeRemovalWithRetry
+    Complete-EdgeRemovalFlow
+})
+
+$script:window.FindName('WzEdgeRetry').Add_Click({
+    $btn = $script:window.FindName('WzEdgeRetry')
+    $btn.IsEnabled = $false
+    $script:WzProgTitle.Text = 'Reintentando quitar Microsoft Edge...'
+    $script:WzProgText.Text  = 'Intento 1 de 2...'
+    Show-WizardPage 'Progress'
+    Update-UI
+    try {
+        $ok = Invoke-EdgeRemovalWithRetry
+        if ($ok) { Show-NurToast -Message 'Microsoft Edge se quitó correctamente.' -Kind Success }
+        Complete-EdgeRemovalFlow
+    }
+    finally {
+        $btn.IsEnabled = $true
+    }
+})
 
 # Pantalla de selección: navegadores arriba y programas opcionales abajo (solo lo que no está instalado)
 function Show-AppsPage {
@@ -4541,6 +4694,26 @@ $script:window.FindName('WzAppsInstall').Add_Click({
     Show-Done
 })
 $script:window.FindName('WzAppsSkip').Add_Click({ Show-Done })
+$script:window.FindName('WzActApply').Add_Click({
+    $btn = $script:window.FindName('WzActApply')
+    $btn.IsEnabled = $false
+    $prevContent = $btn.Content
+    $btn.Content = 'Activando...'
+    Update-UI
+
+    try {
+        Invoke-SelectedCommands
+        [void](Update-ActivateStatus)
+        Show-NurToast -Message 'Proceso de activación finalizado.' -Kind Success
+    }
+    finally {
+        $btn.Content = $prevContent
+        $btn.IsEnabled = $true
+    }
+})
+
+# Continuar de Activar Windows: sigue con la pestaña personalizada (cambiá Show-CustomStep por Show-DoneFinal para saltearla).
+$script:window.FindName('WzActNext').Add_Click({ Show-DoneFinal })
 $script:window.FindName('WzDoneAdvanced').Add_Click({ Enter-Advanced })
 $script:window.FindName('WzDoneClose').Add_Click({ $script:window.Close() })
 
@@ -4684,7 +4857,6 @@ function Invoke-SelectedCommands {
 
     foreach ($c in $sel) { Invoke-UserCommand $c }
     Write-Log 'Proceso de activación finalizado.'
-    $script:Nav['Registro'].IsChecked = $true
 }
 
 # Textos de la pestaña, tomados de la ZONA EDITABLE

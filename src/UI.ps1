@@ -377,7 +377,7 @@ $script:InstalledNames = New-Object System.Collections.ArrayList
 $script:WzAppsList  = $script:window.FindName('WzAppsList')
 $script:WzDoneText  = $script:window.FindName('WzDoneText')
 $script:WzPages = @{}
-foreach ($n in 'Restore', 'Mode', 'Progress', 'Optional', 'Edge', 'EdgeUpd', 'Apps', 'Done') { $script:WzPages[$n] = $script:window.FindName("Wz$n") }
+foreach ($n in 'Restore', 'Mode', 'Progress', 'Optional', 'Edge', 'EdgeUpd', 'Apps', 'Activate', 'Done') { $script:WzPages[$n] = $script:window.FindName("Wz$n") }
 
 function Show-WizardPage([string]$Name) {
     foreach ($k in $script:WzPages.Keys) {
@@ -441,7 +441,7 @@ function Start-Batch([string[]]$Ids) {
     }
 }
 
-function Show-Done {
+function Show-DoneFinal {
     $txt = "Se aplicaron $($script:BatchOk) ajustes."
     if ($script:BatchFail.Count -gt 0) {
         $txt += "`n`nNo se pudieron aplicar ($($script:BatchFail.Count)): " + ($script:BatchFail -join ', ') + ".`nMirá la pestaña Registro del modo avanzado para ver el motivo."
@@ -451,6 +451,45 @@ function Show-Done {
     if ($script:SignOutNeeded) { $txt += "`n`nPara que se vea bien la flecha de los accesos directos, cerrá sesión y volvé a entrar." }
     $script:WzDoneText.Text = $txt
     Show-WizardPage 'Done'
+}
+
+# Última pestaña del modo rápido: activar Windows (estado, atajo a Configuración o clave propia). Después sigue la pantalla "Listo".
+function Get-WindowsActivated {
+    try {
+        $p = Get-CimInstance SoftwareLicensingProduct -Filter "ApplicationId='55c92734-d682-4d71-983e-d6ec3f16059f' AND PartialProductKey IS NOT NULL" -ErrorAction Stop | Select-Object -First 1
+        return [bool]($p -and $p.LicenseStatus -eq 1)
+    }
+    catch { return $null }
+}
+
+function Update-ActivateStatus {
+    $st = $script:window.FindName('WzActStatus')
+    $act = Get-WindowsActivated
+    if ($act -eq $true) {
+        $st.Text = 'Windows ya está activado.'
+        $st.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Nur.Success.Text')
+    }
+    elseif ($act -eq $false) {
+        $st.Text = 'Windows no está activado.'
+        $st.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Nur.Warning.Text')
+    }
+    else {
+        $st.Text = 'No se pudo comprobar el estado de activación.'
+        $st.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Nur.Text2')
+    }
+    return $act
+}
+
+
+# ==========================================================================================
+# PESTAÑA PERSONALIZADA DEL ASISTENTE (plantilla para editar)
+# Pantalla XAML: WzCustom (MainWindow.xaml). Aquí vive su lógica.
+# Qué hace: muestra un ajuste del modo avanzado (por su Id en tweaks.json) y lo aplica con un botón.
+# ==========================================================================================
+
+function Show-Done {
+    [void](Update-ActivateStatus)
+    Show-WizardPage 'Activate'
 }
 
 function New-OptionRow($Tweak, [bool]$ShowSeparator) {
@@ -543,6 +582,48 @@ function Complete-OptionalStage {
 function Show-EdgeQuestion {
     if (Test-EdgeInstalled) { Show-WizardPage 'Edge' } else { Show-Done }
 }
+
+function Complete-EdgeRemovalFlow {
+    if (-not (Test-EdgeInstalled)) {
+        $script:window.FindName('WzEdgeRetry').Visibility = 'Collapsed'
+        if (-not ((Test-ChromeInstalled) -or (Test-BraveInstalled))) { Show-AppsPage }
+        else { Show-Done }
+        return
+    }
+
+    $msg = 'No se pudo quitar Microsoft Edge tras 2 intentos (Windows lo protege en esta versión). Podés volver a intentarlo o desactivarlo.'
+    $script:WzEdgeUpdNote.Text = $msg
+    $script:WzEdgeUpdNote.Visibility = 'Visible'
+    $script:window.FindName('WzEdgeRetry').Visibility = 'Visible'
+    Show-NurToast -Message $msg -Kind Error -Seconds 5
+    Show-WizardPage 'EdgeUpd'
+}
+
+$script:window.FindName('WzEdgeYes').Add_Click({
+    $script:WzProgTitle.Text = 'Quitando Microsoft Edge...'
+    $script:WzProgText.Text  = 'Intento 1 de 2...'
+    Show-WizardPage 'Progress'
+    Update-UI
+    $null = Invoke-EdgeRemovalWithRetry
+    Complete-EdgeRemovalFlow
+})
+
+$script:window.FindName('WzEdgeRetry').Add_Click({
+    $btn = $script:window.FindName('WzEdgeRetry')
+    $btn.IsEnabled = $false
+    $script:WzProgTitle.Text = 'Reintentando quitar Microsoft Edge...'
+    $script:WzProgText.Text  = 'Intento 1 de 2...'
+    Show-WizardPage 'Progress'
+    Update-UI
+    try {
+        $ok = Invoke-EdgeRemovalWithRetry
+        if ($ok) { Show-NurToast -Message 'Microsoft Edge se quitó correctamente.' -Kind Success }
+        Complete-EdgeRemovalFlow
+    }
+    finally {
+        $btn.IsEnabled = $true
+    }
+})
 
 # Pantalla de selección: navegadores arriba y programas opcionales abajo (solo lo que no está instalado)
 function Show-AppsPage {
@@ -674,6 +755,26 @@ $script:window.FindName('WzAppsInstall').Add_Click({
     Show-Done
 })
 $script:window.FindName('WzAppsSkip').Add_Click({ Show-Done })
+$script:window.FindName('WzActApply').Add_Click({
+    $btn = $script:window.FindName('WzActApply')
+    $btn.IsEnabled = $false
+    $prevContent = $btn.Content
+    $btn.Content = 'Activando...'
+    Update-UI
+
+    try {
+        Invoke-SelectedCommands
+        [void](Update-ActivateStatus)
+        Show-NurToast -Message 'Proceso de activación finalizado.' -Kind Success
+    }
+    finally {
+        $btn.Content = $prevContent
+        $btn.IsEnabled = $true
+    }
+})
+
+# Continuar de Activar Windows: sigue con la pestaña personalizada (cambiá Show-CustomStep por Show-DoneFinal para saltearla).
+$script:window.FindName('WzActNext').Add_Click({ Show-DoneFinal })
 $script:window.FindName('WzDoneAdvanced').Add_Click({ Enter-Advanced })
 $script:window.FindName('WzDoneClose').Add_Click({ $script:window.Close() })
 
@@ -817,7 +918,6 @@ function Invoke-SelectedCommands {
 
     foreach ($c in $sel) { Invoke-UserCommand $c }
     Write-Log 'Proceso de activación finalizado.'
-    $script:Nav['Registro'].IsChecked = $true
 }
 
 # Textos de la pestaña, tomados de la ZONA EDITABLE

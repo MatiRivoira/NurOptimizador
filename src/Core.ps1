@@ -782,6 +782,29 @@ function Enable-EdgeUpdateTasks {
     }
 }
 
+function Invoke-EdgeRemovalWithRetry {
+    for ($attempt = 1; $attempt -le 2; $attempt++) {
+        if (-not (Test-EdgeInstalled)) { return $true }
+        if ($attempt -eq 2) {
+            Write-Log '  Edge sigue instalado: reintentando quitarlo automáticamente (2.º intento)...'
+            $script:WzProgText.Text = 'Reintentando quitar Microsoft Edge (2 de 2)...'
+            Update-UI
+        }
+        try {
+            Remove-Edge
+        }
+        catch {
+            Write-Log "  Intento $attempt fallido al quitar Edge: $($_.Exception.Message)"
+        }
+        if (-not (Test-EdgeInstalled)) {
+            if ($attempt -eq 2) { Write-Log '  Edge se quitó en el segundo intento.' }
+            return $true
+        }
+    }
+    Write-Log '  No se pudo quitar Microsoft Edge tras 2 intentos.'
+    return $false
+}
+
 # ---------- Google Chrome ----------
 function Test-ChromeInstalled {
     $files = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe")
