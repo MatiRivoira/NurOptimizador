@@ -14,7 +14,7 @@ $script:Tweaks = @'
     "Id": "DisableTelemetry",
     "Category": "Privacidad",
     "Name": "Desactivar telemetría",
-    "Description": "Reduce el envío de datos de diagnóstico a Microsoft y detiene el servicio DiagTrack.",
+    "Description": "Reduce el envío de datos de diagnóstico a Microsoft: política AllowTelemetry, servicio DiagTrack y las tareas programadas que recolectan y envían datos (Compatibility Appraiser, programa de experiencia del cliente, informe de errores, diagnóstico de disco y comentarios). Puede demorar que Windows Update te ofrezca actualizaciones de versión.",
     "Risk": "Bajo",
     "registry": [
       {
@@ -30,6 +30,52 @@ $script:Tweaks = @'
         "Name": "DiagTrack",
         "StartupType": "Disabled",
         "OriginalType": "Automatic"
+      }
+    ],
+    "task": [
+      {
+        "Path": "\\Microsoft\\Windows\\Application Experience\\",
+        "Name": "Microsoft Compatibility Appraiser"
+      },
+      {
+        "Path": "\\Microsoft\\Windows\\Application Experience\\",
+        "Name": "ProgramDataUpdater"
+      },
+      {
+        "Path": "\\Microsoft\\Windows\\Application Experience\\",
+        "Name": "MareBackup"
+      },
+      {
+        "Path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
+        "Name": "Consolidator"
+      },
+      {
+        "Path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
+        "Name": "UsbCeip"
+      },
+      {
+        "Path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
+        "Name": "KernelCeipTask"
+      },
+      {
+        "Path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+        "Name": "Microsoft-Windows-DiskDiagnosticDataCollector"
+      },
+      {
+        "Path": "\\Microsoft\\Windows\\Feedback\\Siuf\\",
+        "Name": "DmClient"
+      },
+      {
+        "Path": "\\Microsoft\\Windows\\Feedback\\Siuf\\",
+        "Name": "DmClientOnScenarioDownload"
+      },
+      {
+        "Path": "\\Microsoft\\Windows\\Windows Error Reporting\\",
+        "Name": "QueueReporting"
+      },
+      {
+        "Path": "\\Microsoft\\Windows\\Autochk\\",
+        "Name": "Proxy"
       }
     ],
     "Quick": true
@@ -133,60 +179,6 @@ $script:Tweaks = @'
         "Type": "DWord",
         "Value": "0",
         "OriginalValue": "1"
-      }
-    ],
-    "Quick": true
-  },
-  {
-    "Id": "DisableTelemetryTasks",
-    "Category": "Privacidad",
-    "Name": "Desactivar tareas programadas de telemetría",
-    "Description": "Apaga las tareas que recolectan y envían datos de diagnóstico: Compatibility Appraiser, programa de experiencia del cliente, informe de errores, diagnóstico de disco y comentarios. Puede demorar que Windows Update te ofrezca actualizaciones de versión.",
-    "Risk": "Bajo",
-    "task": [
-      {
-        "Path": "\\Microsoft\\Windows\\Application Experience\\",
-        "Name": "Microsoft Compatibility Appraiser"
-      },
-      {
-        "Path": "\\Microsoft\\Windows\\Application Experience\\",
-        "Name": "ProgramDataUpdater"
-      },
-      {
-        "Path": "\\Microsoft\\Windows\\Application Experience\\",
-        "Name": "MareBackup"
-      },
-      {
-        "Path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
-        "Name": "Consolidator"
-      },
-      {
-        "Path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
-        "Name": "UsbCeip"
-      },
-      {
-        "Path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
-        "Name": "KernelCeipTask"
-      },
-      {
-        "Path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
-        "Name": "Microsoft-Windows-DiskDiagnosticDataCollector"
-      },
-      {
-        "Path": "\\Microsoft\\Windows\\Feedback\\Siuf\\",
-        "Name": "DmClient"
-      },
-      {
-        "Path": "\\Microsoft\\Windows\\Feedback\\Siuf\\",
-        "Name": "DmClientOnScenarioDownload"
-      },
-      {
-        "Path": "\\Microsoft\\Windows\\Windows Error Reporting\\",
-        "Name": "QueueReporting"
-      },
-      {
-        "Path": "\\Microsoft\\Windows\\Autochk\\",
-        "Name": "Proxy"
       }
     ],
     "Quick": true
@@ -376,72 +368,6 @@ $script:Tweaks = @'
     "Quick": true
   },
   {
-    "Id": "DisableEdgeAI",
-    "Category": "IA",
-    "Name": "Desactivar IA en Microsoft Edge",
-    "Description": "Por política: oculta el Copilot lateral y el ícono de Copilot, bloquea Copilot en la página de nueva pestaña y el acceso al contenido de la página, la escritura asistida (Rewrite), los temas generados con IA y la descarga del modelo de IA local.",
-    "Risk": "Bajo",
-    "registry": [
-      {
-        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
-        "Name": "HubsSidebarEnabled",
-        "Type": "DWord",
-        "Value": "0",
-        "OriginalValue": "<RemoveEntry>"
-      },
-      {
-        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
-        "Name": "CopilotPageContext",
-        "Type": "DWord",
-        "Value": "0",
-        "OriginalValue": "<RemoveEntry>"
-      },
-      {
-        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
-        "Name": "CopilotNewTabPageEnabled",
-        "Type": "DWord",
-        "Value": "0",
-        "OriginalValue": "<RemoveEntry>"
-      },
-      {
-        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
-        "Name": "Microsoft365CopilotChatIconEnabled",
-        "Type": "DWord",
-        "Value": "0",
-        "OriginalValue": "<RemoveEntry>"
-      },
-      {
-        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
-        "Name": "ComposeInlineEnabled",
-        "Type": "DWord",
-        "Value": "0",
-        "OriginalValue": "<RemoveEntry>"
-      },
-      {
-        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
-        "Name": "AIGenThemesEnabled",
-        "Type": "DWord",
-        "Value": "0",
-        "OriginalValue": "<RemoveEntry>"
-      },
-      {
-        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
-        "Name": "GenAILocalFoundationalModelSettings",
-        "Type": "DWord",
-        "Value": "1",
-        "OriginalValue": "<RemoveEntry>"
-      },
-      {
-        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
-        "Name": "NewTabPageBingChatEnabled",
-        "Type": "DWord",
-        "Value": "0",
-        "OriginalValue": "<RemoveEntry>"
-      }
-    ],
-    "Quick": true
-  },
-  {
     "Id": "DisableOfficeAI",
     "Category": "IA",
     "Name": "Desactivar IA en Microsoft Office",
@@ -511,12 +437,68 @@ $script:Tweaks = @'
     "Quick": true
   },
   {
-    "Id": "EdgeDebloat",
+    "Id": "DisableEdge",
     "Category": "Debloat",
-    "Name": "Debloat de Microsoft Edge",
-    "Description": "Por política: sin pantalla de bienvenida, sin arranque anticipado ni ejecución en segundo plano, sin asistente de compras, sin widget web, sin recomendaciones, sin promos del canal Insider, sin acceso directo nuevo en el escritorio en cada actualización y sin envío de comentarios ni datos de personalización.",
-    "Risk": "Bajo",
+    "Name": "Desactivar Microsoft Edge (sin desinstalarlo)",
+    "Description": "Deja Edge instalado pero apagado en todo lo molesto: sin IA (Copilot, Rewrite, temas generados, modelo local), sin pantalla de bienvenida, arranque anticipado, segundo plano, asistente de compras, widget web, recomendaciones, promos Insider, comentarios ni personalización, y sin actualizaciones (servicios y tareas de Edge Update). Edge dejará de actualizarse solo y puede quedar con fallas de seguridad sin corregir: solo conviene si no lo usás. Si querés sacarlo del todo, usá \"Quitar Microsoft Edge\".",
+    "Risk": "Medio",
     "registry": [
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "Name": "HubsSidebarEnabled",
+        "Type": "DWord",
+        "Value": "0",
+        "OriginalValue": "<RemoveEntry>"
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "Name": "CopilotPageContext",
+        "Type": "DWord",
+        "Value": "0",
+        "OriginalValue": "<RemoveEntry>"
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "Name": "CopilotNewTabPageEnabled",
+        "Type": "DWord",
+        "Value": "0",
+        "OriginalValue": "<RemoveEntry>"
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "Name": "Microsoft365CopilotChatIconEnabled",
+        "Type": "DWord",
+        "Value": "0",
+        "OriginalValue": "<RemoveEntry>"
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "Name": "ComposeInlineEnabled",
+        "Type": "DWord",
+        "Value": "0",
+        "OriginalValue": "<RemoveEntry>"
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "Name": "AIGenThemesEnabled",
+        "Type": "DWord",
+        "Value": "0",
+        "OriginalValue": "<RemoveEntry>"
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "Name": "GenAILocalFoundationalModelSettings",
+        "Type": "DWord",
+        "Value": "1",
+        "OriginalValue": "<RemoveEntry>"
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "Name": "NewTabPageBingChatEnabled",
+        "Type": "DWord",
+        "Value": "0",
+        "OriginalValue": "<RemoveEntry>"
+      },
       {
         "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
         "Name": "HideFirstRunExperience",
@@ -607,9 +589,36 @@ $script:Tweaks = @'
         "Type": "DWord",
         "Value": "0",
         "OriginalValue": "<RemoveEntry>"
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate",
+        "Name": "Update{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}",
+        "Type": "DWord",
+        "Value": "0",
+        "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "Quick": true
+    "service": [
+      {
+        "Name": "edgeupdate",
+        "StartupType": "Disabled",
+        "OriginalType": "Automatic"
+      },
+      {
+        "Name": "edgeupdatem",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "MicrosoftEdgeElevationService",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      }
+    ],
+    "commands": {
+      "apply": "Disable-EdgeUpdateTasks",
+      "undo": "Enable-EdgeUpdateTasks"
+    }
   },
   {
     "Id": "DisableGameDVR",
@@ -798,11 +807,11 @@ $script:Tweaks = @'
     ]
   },
   {
-    "Id": "DisableUselessServices",
+    "Id": "DisableServices",
     "Category": "Servicios",
     "Name": "Desactivar servicios innecesarios",
-    "Description": "Desactiva servicios que casi nadie usa: archivos sin conexión (CscService), mapas descargados (MapsBroker), modo demo de tienda (RetailDemo), informe de errores (WerSvc), WAP Push (dmwappushservice), modo quiosco (AssignedAccessManagerSvc), bloqueo de diálogos (DialogBlockingService), control parental (WpcMonSvc), Insider (wisvc) y uso compartido de Media Player (WMPNetworkSvc). Pone el servicio de almacenamiento (StorSvc) en Manual. No lo uses en PCs de empresa ni si estás en el programa Insider.",
-    "Risk": "Bajo",
+    "Description": "Desactiva servicios que casi nadie usa: archivos sin conexión (CscService), mapas descargados (MapsBroker), modo demo de tienda (RetailDemo), informe de errores (WerSvc), WAP Push (dmwappushservice), modo quiosco (AssignedAccessManagerSvc), bloqueo de diálogos (DialogBlockingService), control parental (WpcMonSvc), Insider (wisvc), uso compartido de Media Player (WMPNetworkSvc), Geolocalización, Tarjeta inteligente y su directiva, servicios de integración de Hyper-V para invitados, Escritorio remoto, zona móvil y administración de radio. Pone StorSvc en Manual. Ojo: sin la administración de radio se pierde el modo avión y el interruptor de Bluetooth; sin la zona móvil no podés compartir tu conexión. No lo uses en PCs de empresa, si estás en Insider, si te conectás a esta PC por Escritorio remoto, si usás tarjeta inteligente (token USB, DNI electrónico) ni si corrés Windows dentro de una máquina virtual de Hyper-V.",
+    "Risk": "Medio",
     "service": [
       {
         "Name": "CscService",
@@ -858,6 +867,81 @@ $script:Tweaks = @'
         "Name": "StorSvc",
         "StartupType": "Manual",
         "OriginalType": "Automatic"
+      },
+      {
+        "Name": "lfsvc",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "SCardSvr",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "SCPolicySvc",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "vmicvss",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "vmicvmsession",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "vmicrdv",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "vmictimesync",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "vmicheartbeat",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "vmickvpexchange",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "vmicshutdown",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "HvHost",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "TermService",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "SessionEnv",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "icssvc",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      },
+      {
+        "Name": "RmSvc",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
       }
     ],
     "Quick": true
@@ -942,138 +1026,6 @@ $script:Tweaks = @'
     "Optional": true,
     "OptionalGroup": "Servicios",
     "OptionalPage": "Optimizar"
-  },
-  {
-    "Id": "DisableExtraServices",
-    "Category": "Servicios",
-    "Quick": true,
-    "Risk": "Medio",
-    "Name": "Desactivar servicios extra (ubicación, tarjeta inteligente y Hyper-V de invitado)",
-    "Description": "Desactiva Geolocalización, Tarjeta inteligente y su directiva de extracción, y los servicios de integración de Hyper-V para máquinas virtuales invitadas (instantáneas de volumen, PowerShell Direct, virtualización de escritorio remoto, sincronización de hora, latido, intercambio de datos, cierre de invitado) más el servicio Host HV. No lo uses si corrés Windows dentro de una máquina virtual de Hyper-V ni si usás tarjetas inteligentes (token USB, DNI electrónico).",
-    "service": [
-      {
-        "Name": "lfsvc",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      },
-      {
-        "Name": "SCardSvr",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      },
-      {
-        "Name": "SCPolicySvc",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      },
-      {
-        "Name": "vmicvss",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      },
-      {
-        "Name": "vmicvmsession",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      },
-      {
-        "Name": "vmicrdv",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      },
-      {
-        "Name": "vmictimesync",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      },
-      {
-        "Name": "vmicheartbeat",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      },
-      {
-        "Name": "vmickvpexchange",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      },
-      {
-        "Name": "vmicshutdown",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      },
-      {
-        "Name": "HvHost",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      }
-    ]
-  },
-  {
-    "Id": "DisableConnectivityServices",
-    "Category": "Servicios",
-    "Quick": true,
-    "Risk": "Medio",
-    "Name": "Desactivar Escritorio remoto, zona móvil y administración de radio",
-    "Description": "Desactiva los servicios de Escritorio remoto (Servicios y Configuración), la zona con cobertura inalámbrica móvil y la administración de radio. Ojo: sin la administración de radio se pierde el modo avión y el interruptor de Bluetooth; sin la zona móvil no podés compartir tu conexión. No lo uses si te conectás a esta PC por Escritorio remoto.",
-    "service": [
-      {
-        "Name": "TermService",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      },
-      {
-        "Name": "SessionEnv",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      },
-      {
-        "Name": "icssvc",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      },
-      {
-        "Name": "RmSvc",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      }
-    ]
-  },
-  {
-    "Id": "DisableEdgeUpdate",
-    "Category": "Servicios",
-    "Risk": "Medio",
-    "Name": "Desactivar las actualizaciones de Microsoft Edge",
-    "Description": "Apaga los servicios y las tareas programadas de actualización de Edge (edgeupdate, edgeupdatem y el servicio de elevación). Edge dejará de actualizarse solo y puede quedar con fallas de seguridad sin corregir: solo conviene si no lo usás.",
-    "service": [
-      {
-        "Name": "edgeupdate",
-        "StartupType": "Disabled",
-        "OriginalType": "Automatic"
-      },
-      {
-        "Name": "edgeupdatem",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      },
-      {
-        "Name": "MicrosoftEdgeElevationService",
-        "StartupType": "Disabled",
-        "OriginalType": "Manual"
-      }
-    ],
-    "registry": [
-      {
-        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate",
-        "Name": "Update{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}",
-        "Type": "DWord",
-        "Value": "0",
-        "OriginalValue": "<RemoveEntry>"
-      }
-    ],
-    "commands": {
-      "apply": "Disable-EdgeUpdateTasks",
-      "undo": "Enable-EdgeUpdateTasks"
-    }
   },
   {
     "Id": "ClassicContextMenu",
@@ -1492,8 +1444,8 @@ $script:Tweaks = @'
     "Kind": "action",
     "Category": "Limpieza",
     "Risk": "Alto",
-    "Name": "Quitar Microsoft Edge",
-    "Description": "Intenta desinstalar Edge con 4 métodos, del más suave al más fuerte: el desinstalador propio, el truco del Edge heredado, la política de Edge Update y la política regional de Windows (la que habilita la desinstalación en la Unión Europea; toca temporalmente un archivo protegido del sistema, con copia de seguridad, y lo restaura). Si ninguno funciona, no cambia nada.",
+    "Name": "Quitar Microsoft Edge (desinstalar por completo)",
+    "Description": "Desinstala Edge por completo con 4 métodos, del más suave al más fuerte: el desinstalador propio, el truco del Edge heredado, la política de Edge Update y la política regional de Windows (la que habilita la desinstalación en la Unión Europea; toca temporalmente un archivo protegido del sistema, con copia de seguridad, y lo restaura). Al terminar bloquea su reinstalación automática. Si ninguno funciona, no cambia nada. No hace falta aplicar antes \"Desactivar Microsoft Edge\": son opciones alternativas.",
     "Confirm": "Se va a intentar desinstalar Microsoft Edge con varios métodos.\n\nEl último modifica temporalmente un archivo protegido de Windows (con copia de seguridad) y lo restaura al terminar. Algunas funciones de Windows (enlaces de ayuda, resultados web) abren Edge, así que asegurate de tener otro navegador.\n\n¿Continuar?",
     "commands": {
       "apply": "Remove-Edge"
@@ -1523,6 +1475,7 @@ $script:Tweaks = @'
     }
   }
 ]
+
 '@ | ConvertFrom-Json
 
 $script:Xaml = @'
@@ -1947,11 +1900,11 @@ $script:Xaml = @'
               </StackPanel>
 
               <StackPanel x:Name="WzEdgeUpd" Visibility="Collapsed">
-                <TextBlock Text="Actualizaciones de Edge" FontSize="28" FontWeight="SemiBold"/>
+                <TextBlock Text="Desactivar Edge" FontSize="28" FontWeight="SemiBold"/>
                 <TextBlock x:Name="WzEdgeUpdNote" TextWrapping="Wrap" Foreground="#FFEBC66E" FontSize="13" Margin="0,10,0,0"/>
-                <TextBlock Text="¿Querés desactivar los servicios y tareas de actualización de Edge?" TextWrapping="Wrap" Foreground="#CCFFFFFF" FontSize="15" Margin="0,10,0,10"/>
+                <TextBlock Text="¿Querés desactivar Edge (IA, promos, segundo plano, telemetría y actualizaciones) sin desinstalarlo?" TextWrapping="Wrap" Foreground="#CCFFFFFF" FontSize="15" Margin="0,10,0,10"/>
                 <TextBlock TextWrapping="Wrap" Foreground="#99FFFFFF" FontSize="12.5" Margin="0,0,0,24"
-                           Text="Edge dejará de actualizarse solo y puede quedar con fallas de seguridad sin corregir. Solo conviene si no lo usás."/>
+                           Text="Edge queda instalado pero apagado, y dejará de actualizarse solo: puede quedar con fallas de seguridad sin corregir. Solo conviene si no lo usás."/>
                 <StackPanel Orientation="Horizontal">
                   <Button x:Name="WzEdgeUpdYes" Style="{StaticResource GlassButton}" Content="Sí, desactivar" MinWidth="170" Margin="0,0,12,0"/>
                   <Button x:Name="WzEdgeUpdNo" Style="{StaticResource GlassButton}" Content="No, dejarlas" MinWidth="170"/>
@@ -3569,10 +3522,10 @@ $script:window.FindName('WzEdgeNo').Add_Click({
     Show-WizardPage 'EdgeUpd'
 })
 $script:window.FindName('WzEdgeUpdYes').Add_Click({
-    $script:WzProgTitle.Text = 'Desactivando las actualizaciones de Edge...'
+    $script:WzProgTitle.Text = 'Desactivando Microsoft Edge...'
     Show-WizardPage 'Progress'
     Update-UI
-    Start-Batch @('DisableEdgeUpdate')
+    Start-Batch @('DisableEdge')
     Show-Done
 })
 $script:window.FindName('WzEdgeUpdNo').Add_Click({ Show-Done })
