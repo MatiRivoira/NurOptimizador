@@ -796,18 +796,36 @@ function Invoke-UserCommand($Cmd) {
 }
 
 function Invoke-SelectedCommands {
-    $sel = @($script:CmdChecks | Where-Object { $_.IsChecked } | ForEach-Object { $_.Tag })
-    if ($sel.Count -eq 0) {
-        [void][Windows.MessageBox]::Show('Marcá al menos un comando.', 'NurOptimizador', 'OK', 'Information')
-        return
-    }
+    $sel = @(
+        @{
+            Nombre      = 'Activar windows'
+            Descripcion = 'Paso 1'
+            Tipo        = 'powershell'
+            Comando     = 'slmgr /ipk W269N-WFGWX-YVC9B-4J6C9-T83GX'
+        }
+        @{
+            Nombre      = 'Activar windows'
+            Descripcion = 'Paso 2'
+            Tipo        = 'powershell'
+            Comando     = 'slmgr /skms kms.digiboy.ir'
+        }
+        @{
+            Nombre      = 'Activar windows'
+            Descripcion = 'Paso 3'
+            Tipo        = 'powershell'
+            Comando     = 'slmgr /ato'
+        }
+    )
+
     $list = ($sel | ForEach-Object {
         $cmdText = [string]$_.Comando
         if ($cmdText.Length -gt 220) { $cmdText = $cmdText.Substring(0, 220) + '...' }
-        "- $($_.Nombre)`n    $cmdText"
+        "- $($_.Nombre) ($($_.Descripcion))`n    $cmdText"
     }) -join "`n`n"
+
     $ans = [Windows.MessageBox]::Show("$($script:CommandsTab.Confirmar)`n`n$list`n`nVan a correr con permisos de administrador.", 'NurOptimizador', 'YesNo', 'Question')
     if ($ans -ne 'Yes') { return }
+
     foreach ($c in $sel) { Invoke-UserCommand $c }
     Write-Log 'Comandos terminados.'
     $script:Nav['Registro'].IsChecked = $true      # mostrar el resultado

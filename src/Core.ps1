@@ -26,14 +26,15 @@ $script:AppVersion = '1.4.1'   # se sube con cada cambio, así se ve si la app s
 # =====================================================================================================
 
 # --- Textos de la pestaña ---
+# --- Textos de la pestaña ---
 $script:CommandsTab = @{
-    Menu          = 'Activar windows'
-    Titulo        = 'Activar windows'
-    Subtitulo     = 'Comandos para activar windows'
-    Pregunta      = 'Activar windows'
-    Texto         = ''
-    BotonEjecutar = 'Activar'
-    Confirmar     = ''
+    Menu          = 'Activar Windows'
+    Titulo        = 'Activación de Windows'
+    Subtitulo     = 'Gestioná y completá la activación de tu sistema en un solo clic'
+    Pregunta      = '¿Querés activar Windows ahora?'
+    Texto         = "Este proceso configura la licencia correspondiente y verifica la activación del sistema de forma automática.`n`n• Asegurate de tener conexión a internet antes de empezar.`n• Al finalizar, vas a poder ver el resultado detallado en la pestaña Registro."
+    BotonEjecutar = 'Activar Windows'
+    Confirmar     = 'Se va a iniciar el proceso de activación de Windows.'
 }
 
 # --- Tus comandos (se ejecutan todos en orden sin selección previa) ---
