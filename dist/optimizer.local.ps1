@@ -1505,7 +1505,8 @@ $script:Xaml = @'
           </Grid.RowDefinitions>
           <StackPanel Orientation="Horizontal" Margin="6,0,0,34">
             <Image x:Name="SideLogo" Source="{DynamicResource Nur.AppIcon}" Width="34" Height="34"
-                   VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                   VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"
+                   Effect="{DynamicResource Nur.Glow.Soft}"/>
             <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
               <TextBlock Text="NurOptimizador" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Nur.Text}"/>
               <TextBlock x:Name="SideVersion" FontSize="11" Foreground="{DynamicResource Nur.Text2}"/>
@@ -1584,7 +1585,7 @@ $script:Xaml = @'
                       <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <TextBlock Text="Aplicar todo" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="&#xE782;" FontFamily="{DynamicResource Nur.Icons}" FontSize="15" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="&#xE945;" FontFamily="{DynamicResource Nur.Icons}" FontSize="15" VerticalAlignment="Center"/>
                       </Grid>
                     </Button>
                   </Grid>
@@ -1626,7 +1627,12 @@ $script:Xaml = @'
       <Grid x:Name="Wizard" Grid.ColumnSpan="2" Margin="0,56,0,0">
         <Grid MaxWidth="560" Margin="32,0">
 
-          <StackPanel x:Name="WzRestore" VerticalAlignment="Center">
+          <StackPanel x:Name="WzRestore" VerticalAlignment="Center" Margin="0,0,0,56">
+            <Border Width="56" Height="56" CornerRadius="16" HorizontalAlignment="Left" Margin="0,0,0,18"
+                    Background="{DynamicResource Nur.Accent.Grad}" Effect="{DynamicResource Nur.Glow.Soft}">
+              <TextBlock Text="&#xE777;" FontFamily="{DynamicResource Nur.Icons}" FontSize="26"
+                         Foreground="{DynamicResource Nur.Accent.Text}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
             <TextBlock Text="Punto de restauración" Style="{DynamicResource Nur.PageTitle}"/>
             <TextBlock Style="{DynamicResource Nur.Desc}" FontSize="14" Margin="0,8,0,24"
                        Text="Antes de tocar nada, conviene crear un punto de restauración de Windows. Si algo sale mal, podés volver atrás."/>
@@ -1641,7 +1647,7 @@ $script:Xaml = @'
             </StackPanel>
           </StackPanel>
 
-              <StackPanel x:Name="WzMode" VerticalAlignment="Center" Visibility="Collapsed">
+              <StackPanel x:Name="WzMode" VerticalAlignment="Center" Margin="0,0,0,56" Visibility="Collapsed">
             <TextBlock Text="¿Cómo querés optimizar?" Style="{DynamicResource Nur.PageTitle}"/>
             <TextBlock x:Name="WzVersion" Style="{DynamicResource Nur.Subtitle}" Margin="0,2,0,24"/>
 
@@ -1651,7 +1657,8 @@ $script:Xaml = @'
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Border Width="56" Height="56" CornerRadius="16" VerticalAlignment="Top" Background="{DynamicResource Nur.Accent.Grad}">
+                <Border Width="56" Height="56" CornerRadius="16" VerticalAlignment="Top" Background="{DynamicResource Nur.Accent.Grad}"
+                        Effect="{DynamicResource Nur.Glow.Soft}">
                   <TextBlock Text="&#xE945;" FontFamily="{DynamicResource Nur.Icons}" FontSize="26"
                              Foreground="{DynamicResource Nur.Accent.Text}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
@@ -1690,7 +1697,7 @@ $script:Xaml = @'
             </Button>
           </StackPanel>
 
-          <StackPanel x:Name="WzProgress" VerticalAlignment="Center" Visibility="Collapsed">
+          <StackPanel x:Name="WzProgress" VerticalAlignment="Center" Margin="0,0,0,56" Visibility="Collapsed">
             <TextBlock x:Name="WzProgTitle" Style="{DynamicResource Nur.PageTitle}" TextWrapping="Wrap"/>
             <ProgressBar x:Name="WzProgBar" Style="{DynamicResource Nur.Progress}" Margin="0,24,0,12"/>
             <Grid>
@@ -1712,7 +1719,7 @@ $script:Xaml = @'
             </StackPanel>
           </Grid>
 
-          <StackPanel x:Name="WzEdge" VerticalAlignment="Center" Visibility="Collapsed">
+          <StackPanel x:Name="WzEdge" VerticalAlignment="Center" Margin="0,0,0,56" Visibility="Collapsed">
             <TextBlock Text="¿Querés quitar Microsoft Edge?" Style="{DynamicResource Nur.PageTitle}" TextWrapping="Wrap"/>
             <TextBlock Style="{DynamicResource Nur.Desc}" FontSize="14" Margin="0,8,0,24"
                        Text="Algunas funciones de Windows abren Edge: asegurate de tener otro navegador. Es el único ajuste de riesgo alto."/>
@@ -1720,7 +1727,7 @@ $script:Xaml = @'
             <Button x:Name="WzEdgeNo" Style="{DynamicResource Nur.Button}" Content="No quitarlo" Margin="0,10,0,0" Padding="16,10"/>
           </StackPanel>
 
-          <StackPanel x:Name="WzEdgeUpd" VerticalAlignment="Center" Visibility="Collapsed">
+          <StackPanel x:Name="WzEdgeUpd" VerticalAlignment="Center" Margin="0,0,0,56" Visibility="Collapsed">
             <TextBlock x:Name="WzEdgeUpdNote" Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,0,0,12" Visibility="Collapsed"
                        Foreground="{DynamicResource Nur.Warning.Text}"/>
             <TextBlock Text="¿Desactivar Edge sin desinstalarlo?" Style="{DynamicResource Nur.PageTitle}" TextWrapping="Wrap"/>
@@ -1744,7 +1751,7 @@ $script:Xaml = @'
             </StackPanel>
           </Grid>
 
-          <StackPanel x:Name="WzDone" VerticalAlignment="Center" Visibility="Collapsed">
+          <StackPanel x:Name="WzDone" VerticalAlignment="Center" Margin="0,0,0,56" Visibility="Collapsed">
             <TextBlock Text="Listo" Style="{DynamicResource Nur.PageTitle}"/>
             <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto" Margin="0,10,0,24">
               <TextBlock x:Name="WzDoneText" Style="{DynamicResource Nur.Desc}" FontSize="14"/>
@@ -1768,6 +1775,15 @@ $script:Xaml = @'
             Visibility="{Binding Visibility, ElementName=ContentArea}">
         <Border x:Name="SearchBorder" Height="38" CornerRadius="10" Padding="14,0" HorizontalAlignment="Stretch"
                 Background="{DynamicResource Nur.Bg.Input}">
+          <Border.Style>
+            <Style TargetType="Border">
+              <Style.Triggers>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                  <Setter Property="Effect" Value="{DynamicResource Nur.Glow.Focus}"/>
+                </Trigger>
+              </Style.Triggers>
+            </Style>
+          </Border.Style>
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <TextBlock Text="&#xE721;" FontFamily="{DynamicResource Nur.Icons}" FontSize="13"
@@ -1839,69 +1855,128 @@ $script:XamlControls = @'
   <CornerRadius x:Key="Nur.Radius.Control">8</CornerRadius>
   <CornerRadius x:Key="Nur.Radius.Pill">6</CornerRadius>
 
+  <!-- ================= GLOW (resplandor lima, inspirado en el rayo del ícono) =================
+       Efectos compartidos y congelados. Usan los mismos tonos del acento (#84CC16 / #A3E635).
+       Todos con ShadowDepth=0: la luz sale del elemento, no es una sombra desplazada. -->
+  <DropShadowEffect x:Key="Nur.Glow.Soft"  Color="#84CC16" BlurRadius="16" ShadowDepth="0" Opacity="0.35"/>
+  <DropShadowEffect x:Key="Nur.Glow.Icon"  Color="#A3E635" BlurRadius="12" ShadowDepth="0" Opacity="0.40"/>
+  <DropShadowEffect x:Key="Nur.Glow.Card"  Color="#84CC16" BlurRadius="22" ShadowDepth="0" Opacity="0.16"/>
+  <DropShadowEffect x:Key="Nur.Glow.Focus" Color="#84CC16" BlurRadius="14" ShadowDepth="0" Opacity="0.22"/>
+
   <!-- ================= ÍCONO DE LA APP (vectorial, sin archivos externos) =================
-       Rayo geométrico sobre contenedor redondeado con degradado esmeralda.
+       Réplica vectorial del ícono nuevo: cuadrado redondeado oscuro con borde lima neón, rayo en contorno
+       y "NO" en cursiva plateada con contorno negro. El resplandor se simula con trazos anchos y translúcidos.
        Se usa en el Sidebar (Image) y se rasteriza para Window.Icon en Theme.ps1. -->
   <DrawingImage x:Key="Nur.AppIcon">
     <DrawingImage.Drawing>
       <DrawingGroup ClipGeometry="M0,0 L256,0 L256,256 L0,256 Z">
-        <!-- Contenedor lima -->
+        <!-- Fondo -->
         <GeometryDrawing>
           <GeometryDrawing.Brush>
             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-              <GradientStop Color="#A3E635" Offset="0"/>
-              <GradientStop Color="#65A30D" Offset="1"/>
+              <GradientStop Color="#1A1E1A" Offset="0"/>
+              <GradientStop Color="#0A0C0A" Offset="1"/>
             </LinearGradientBrush>
           </GeometryDrawing.Brush>
+          <GeometryDrawing.Geometry>
+            <RectangleGeometry Rect="10,10,236,236" RadiusX="40" RadiusY="40"/>
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <!-- Reflejos diagonales de cristal (recortados al cuadrado) -->
+        <DrawingGroup ClipGeometry="M50,10 L206,10 A40,40 0 0 1 246,50 L246,206 A40,40 0 0 1 206,246 L50,246 A40,40 0 0 1 10,206 L10,50 A40,40 0 0 1 50,10 Z">
+          <GeometryDrawing Geometry="M10,10 L104,10 L10,128 Z">
+            <GeometryDrawing.Brush>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#2EFFFFFF" Offset="0"/>
+                <GradientStop Color="#00FFFFFF" Offset="1"/>
+              </LinearGradientBrush>
+            </GeometryDrawing.Brush>
+          </GeometryDrawing>
+          <GeometryDrawing Geometry="M246,246 L246,160 L150,246 Z">
+            <GeometryDrawing.Brush>
+              <LinearGradientBrush StartPoint="1,1" EndPoint="0,0">
+                <GradientStop Color="#1EFFFFFF" Offset="0"/>
+                <GradientStop Color="#00FFFFFF" Offset="1"/>
+              </LinearGradientBrush>
+            </GeometryDrawing.Brush>
+          </GeometryDrawing>
+        </DrawingGroup>
+        <!-- Borde lima: dos halos translúcidos + trazo nítido -->
+        <GeometryDrawing>
+          <GeometryDrawing.Pen><Pen Brush="#1E8BEF1C" Thickness="18"/></GeometryDrawing.Pen>
+          <GeometryDrawing.Geometry><RectangleGeometry Rect="10,10,236,236" RadiusX="40" RadiusY="40"/></GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <GeometryDrawing>
+          <GeometryDrawing.Pen><Pen Brush="#338BEF1C" Thickness="10"/></GeometryDrawing.Pen>
+          <GeometryDrawing.Geometry><RectangleGeometry Rect="10,10,236,236" RadiusX="40" RadiusY="40"/></GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <GeometryDrawing>
           <GeometryDrawing.Pen>
             <Pen Thickness="4">
               <Pen.Brush>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                  <GradientStop Color="#99FFFFFF" Offset="0"/>
-                  <GradientStop Color="#1AFFFFFF" Offset="1"/>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                  <GradientStop Color="#B6F53B" Offset="0"/>
+                  <GradientStop Color="#7DE018" Offset="1"/>
                 </LinearGradientBrush>
               </Pen.Brush>
             </Pen>
           </GeometryDrawing.Pen>
-          <GeometryDrawing.Geometry>
-            <RectangleGeometry Rect="10,10,236,236" RadiusX="58" RadiusY="58"/>
-          </GeometryDrawing.Geometry>
+          <GeometryDrawing.Geometry><RectangleGeometry Rect="10,10,236,236" RadiusX="40" RadiusY="40"/></GeometryDrawing.Geometry>
         </GeometryDrawing>
-        <!-- Brillo superior -->
-        <GeometryDrawing>
+        <!-- Rayo: halos + contorno nítido -->
+        <GeometryDrawing Geometry="M127.4,43.6 L196.1,36.2 L160.6,82.3 L172.4,82.3 L162.9,167.1 L83.3,231.1 L105.8,171.6 L69.7,170.1 L87,98.7 Z">
           <GeometryDrawing.Brush>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-              <GradientStop Color="#38FFFFFF" Offset="0"/>
-              <GradientStop Color="#00FFFFFF" Offset="1"/>
-            </LinearGradientBrush>
+            <SolidColorBrush Color="#1A8BEF1C"/>
           </GeometryDrawing.Brush>
-          <GeometryDrawing.Geometry>
-            <RectangleGeometry Rect="10,10,236,118" RadiusX="58" RadiusY="58"/>
-          </GeometryDrawing.Geometry>
+          <GeometryDrawing.Pen><Pen Brush="#228BEF1C" Thickness="14" LineJoin="Miter"/></GeometryDrawing.Pen>
         </GeometryDrawing>
-        <!-- "N": barras laterales oscuras -->
-        <GeometryDrawing Brush="#0F1A03">
+        <GeometryDrawing Geometry="M127.4,43.6 L196.1,36.2 L160.6,82.3 L172.4,82.3 L162.9,167.1 L83.3,231.1 L105.8,171.6 L69.7,170.1 L87,98.7 Z">
+          <GeometryDrawing.Pen><Pen Brush="#448BEF1C" Thickness="8" LineJoin="Miter"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M127.4,43.6 L196.1,36.2 L160.6,82.3 L172.4,82.3 L162.9,167.1 L83.3,231.1 L105.8,171.6 L69.7,170.1 L87,98.7 Z">
+          <GeometryDrawing.Pen><Pen Brush="#9BF22A" Thickness="3.5" LineJoin="Miter"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <!-- "NO": contorno negro grueso -->
+        <GeometryDrawing Brush="#050605">
+          <GeometryDrawing.Pen><Pen Brush="#050605" Thickness="13" LineJoin="Round"/></GeometryDrawing.Pen>
           <GeometryDrawing.Geometry>
-            <GeometryGroup>
-              <RectangleGeometry Rect="44,64,24,128" RadiusX="6" RadiusY="6"/>
-              <RectangleGeometry Rect="116,64,24,128" RadiusX="6" RadiusY="6"/>
+            <GeometryGroup FillRule="Nonzero">
+              <PathGeometry Figures="M31,159 L50,91 L72,91 L53,159 Z M96,159 L115,91 L137,91 L118,159 Z M50,91 L72,91 L118,159 L96,159 Z"/>
+              <PathGeometry Figures="M129,159 L148,91 L226,91 L207,159 Z"/>
             </GeometryGroup>
           </GeometryDrawing.Geometry>
         </GeometryDrawing>
-        <!-- "N": la diagonal ES el rayo -->
-        <GeometryDrawing Brush="#FFFFFF" Geometry="M44,64 L76,64 L98,106 L120,106 L140,192 L108,192 L86,150 L64,150 Z">
-          <GeometryDrawing.Pen>
-            <Pen Brush="#FFFFFF" Thickness="4" LineJoin="Round"/>
-          </GeometryDrawing.Pen>
-        </GeometryDrawing>
-        <!-- "O": anillo -->
+        <!-- "NO": relleno plateado -->
         <GeometryDrawing>
-          <GeometryDrawing.Pen>
-            <Pen Brush="#0F1A03" Thickness="24"/>
-          </GeometryDrawing.Pen>
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+              <GradientStop Color="#FAFAFA" Offset="0"/>
+              <GradientStop Color="#B9BCBE" Offset="1"/>
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+          <GeometryDrawing.Pen><Pen Brush="#E6E8E9" Thickness="2" LineJoin="Round"/></GeometryDrawing.Pen>
           <GeometryDrawing.Geometry>
-            <EllipseGeometry Center="196,128" RadiusX="28" RadiusY="52"/>
+            <GeometryGroup FillRule="Nonzero">
+              <PathGeometry Figures="M31,159 L50,91 L72,91 L53,159 Z M96,159 L115,91 L137,91 L118,159 Z M50,91 L72,91 L118,159 L96,159 Z"/>
+            </GeometryGroup>
           </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <GeometryDrawing>
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+              <GradientStop Color="#FAFAFA" Offset="0"/>
+              <GradientStop Color="#B9BCBE" Offset="1"/>
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+          <GeometryDrawing.Pen><Pen Brush="#E6E8E9" Thickness="2" LineJoin="Round"/></GeometryDrawing.Pen>
+          <GeometryDrawing.Geometry>
+            <PathGeometry FillRule="EvenOdd" Figures="M129,159 L148,91 L226,91 L207,159 Z M156,139 L162,111 L198,111 L190,139 Z"/>
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <!-- "O": brillo lima en el borde interior -->
+        <GeometryDrawing Geometry="M156,139 L162,111 L198,111 L190,139 Z">
+          <GeometryDrawing.Brush><SolidColorBrush Color="#0A0C0A"/></GeometryDrawing.Brush>
+          <GeometryDrawing.Pen><Pen Brush="#B6F53B" Thickness="2.5" LineJoin="Round"/></GeometryDrawing.Pen>
         </GeometryDrawing>
       </DrawingGroup>
     </DrawingImage.Drawing>
@@ -1910,7 +1985,7 @@ $script:XamlControls = @'
   <!-- ================= TARJETA / FILA (alias GlassCard para UI.ps1) ================= -->
   <Style x:Key="Nur.Card" TargetType="Border">
     <Setter Property="Background" Value="{DynamicResource Nur.Bg.Card}"/>
-    <Setter Property="BorderBrush" Value="{DynamicResource Nur.Border.Spec}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Nur.Border.Ambient}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="CornerRadius" Value="{StaticResource Nur.Radius.Card}"/>
     <Style.Triggers>
@@ -1944,6 +2019,7 @@ $script:XamlControls = @'
       <Trigger Property="IsMouseOver" Value="True">
         <Setter Property="BorderBrush" Value="{DynamicResource Nur.Border.Glow}"/>
         <Setter Property="Background" Value="{DynamicResource Nur.Bg.Card.Hover}"/>
+        <Setter Property="Effect" Value="{StaticResource Nur.Glow.Card}"/>
       </Trigger>
     </Style.Triggers>
   </Style>
@@ -1983,7 +2059,9 @@ $script:XamlControls = @'
         <ControlTemplate TargetType="ToggleButton">
           <Grid Width="42" Height="26" Background="Transparent">
             <Border CornerRadius="13" Background="{DynamicResource Nur.Toggle.Off}"/>
-            <Border x:Name="TrackOn" CornerRadius="13" Background="{DynamicResource Nur.Accent}" Opacity="0"/>
+            <Border x:Name="TrackOn" CornerRadius="13" Background="{DynamicResource Nur.Accent}" Opacity="0">
+              <Border.Effect><DropShadowEffect Color="#A3E635" BlurRadius="12" ShadowDepth="0" Opacity="0.5"/></Border.Effect>
+            </Border>
             <Ellipse x:Name="Thumb" Width="22" Height="22" Margin="2,0,0,0" HorizontalAlignment="Left" Fill="#FFFFFF">
               <Ellipse.RenderTransform><TranslateTransform X="0"/></Ellipse.RenderTransform>
               <Ellipse.Effect><DropShadowEffect BlurRadius="3" ShadowDepth="1" Opacity="0.3"/></Ellipse.Effect>
@@ -2054,9 +2132,11 @@ $script:XamlControls = @'
         <ControlTemplate TargetType="RadioButton">
           <Grid Margin="0,2" Background="Transparent">
             <Border x:Name="Bar" Width="3" Height="20" CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Center"
-                    Background="{DynamicResource Nur.Accent}" Opacity="0"/>
+                    Background="{DynamicResource Nur.Accent}" Opacity="0">
+              <Border.Effect><DropShadowEffect Color="#A3E635" BlurRadius="14" ShadowDepth="0" Opacity="0.85"/></Border.Effect>
+            </Border>
             <StackPanel Orientation="Horizontal" Margin="16,10,10,10">
-              <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource Nur.Icons}" FontSize="16" Width="30" VerticalAlignment="Center"/>
+              <TextBlock x:Name="Ico" Text="{TemplateBinding Tag}" FontFamily="{StaticResource Nur.Icons}" FontSize="16" Width="30" VerticalAlignment="Center"/>
               <ContentPresenter VerticalAlignment="Center"/>
             </StackPanel>
           </Grid>
@@ -2065,8 +2145,18 @@ $script:XamlControls = @'
               <Setter Property="Foreground" Value="{DynamicResource Nur.Text}"/>
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Bar" Property="Opacity" Value="1"/>
               <Setter Property="Foreground" Value="{DynamicResource Nur.Accent.Fg}"/>
+              <Setter TargetName="Ico" Property="Effect" Value="{StaticResource Nur.Glow.Icon}"/>
+              <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18">
+                  <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+              </Storyboard></BeginStoryboard></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18">
+                  <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+              </Storyboard></BeginStoryboard></Trigger.ExitActions>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -2111,12 +2201,34 @@ $script:XamlControls = @'
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          </Border>
+          <Grid>
+            <Border x:Name="Glow" Margin="1" CornerRadius="10" Background="{DynamicResource Nur.Accent}" Opacity="0" IsHitTestVisible="False">
+              <Border.Effect><DropShadowEffect Color="#A3E635" BlurRadius="18" ShadowDepth="0" Opacity="1"/></Border.Effect>
+            </Border>
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nur.Accent.Grad.Hover}"/></Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsMouseOver" Value="True"/>
+                <Condition Property="IsEnabled" Value="True"/>
+              </MultiTrigger.Conditions>
+              <MultiTrigger.EnterActions><BeginStoryboard><Storyboard>
+                <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0.38" Duration="0:0:0.18">
+                  <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+              </Storyboard></BeginStoryboard></MultiTrigger.EnterActions>
+              <MultiTrigger.ExitActions><BeginStoryboard><Storyboard>
+                <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22">
+                  <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+              </Storyboard></BeginStoryboard></MultiTrigger.ExitActions>
+            </MultiTrigger>
+
             <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.8"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
           </ControlTemplate.Triggers>
@@ -2131,11 +2243,33 @@ $script:XamlControls = @'
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="20" Padding="{TemplateBinding Padding}">
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          </Border>
+          <Grid>
+            <Border x:Name="Glow" Margin="1" CornerRadius="20" Background="{DynamicResource Nur.Accent}" Opacity="0" IsHitTestVisible="False">
+              <Border.Effect><DropShadowEffect Color="#A3E635" BlurRadius="18" ShadowDepth="0" Opacity="1"/></Border.Effect>
+            </Border>
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="20" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nur.Accent.Grad.Hover}"/></Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsMouseOver" Value="True"/>
+                <Condition Property="IsEnabled" Value="True"/>
+              </MultiTrigger.Conditions>
+              <MultiTrigger.EnterActions><BeginStoryboard><Storyboard>
+                <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0.38" Duration="0:0:0.18">
+                  <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+              </Storyboard></BeginStoryboard></MultiTrigger.EnterActions>
+              <MultiTrigger.ExitActions><BeginStoryboard><Storyboard>
+                <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22">
+                  <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+              </Storyboard></BeginStoryboard></MultiTrigger.ExitActions>
+            </MultiTrigger>
+
             <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.75"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
           </ControlTemplate.Triggers>
@@ -2234,6 +2368,10 @@ $script:XamlControls = @'
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
+          <Grid>
+          <Border x:Name="Glow" Margin="1" CornerRadius="14" Background="{DynamicResource Nur.Accent}" Opacity="0" IsHitTestVisible="False">
+            <Border.Effect><DropShadowEffect Color="#A3E635" BlurRadius="18" ShadowDepth="0" Opacity="1"/></Border.Effect>
+          </Border>
           <Border x:Name="Bd" Background="{DynamicResource Nur.Bg.Card}" BorderBrush="{DynamicResource Nur.Border}"
                   BorderThickness="1" CornerRadius="14" Padding="14,12">
             <Grid>
@@ -2242,12 +2380,30 @@ $script:XamlControls = @'
                          Foreground="{DynamicResource Nur.Text}" VerticalAlignment="Center"/>
               <Border Grid.Column="1" Width="30" Height="30" CornerRadius="9" Margin="10,0,0,0" Background="{DynamicResource Nur.Bg.Input}" VerticalAlignment="Center">
                 <TextBlock Text="&#xE710;" FontFamily="{StaticResource Nur.Icons}" FontSize="13" Foreground="{DynamicResource Nur.Accent.Fg}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Effect="{StaticResource Nur.Glow.Icon}"/>
               </Border>
             </Grid>
           </Border>
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Nur.Border.Glow}"/></Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsMouseOver" Value="True"/>
+                <Condition Property="IsEnabled" Value="True"/>
+              </MultiTrigger.Conditions>
+              <MultiTrigger.EnterActions><BeginStoryboard><Storyboard>
+                <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0.22" Duration="0:0:0.18">
+                  <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+              </Storyboard></BeginStoryboard></MultiTrigger.EnterActions>
+              <MultiTrigger.ExitActions><BeginStoryboard><Storyboard>
+                <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22">
+                  <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+              </Storyboard></BeginStoryboard></MultiTrigger.ExitActions>
+            </MultiTrigger>
+
             <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.8"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
           </ControlTemplate.Triggers>
@@ -2427,7 +2583,9 @@ $script:XamlControls = @'
         <ControlTemplate TargetType="ProgressBar">
           <Grid>
             <Border x:Name="PART_Track" CornerRadius="3" Background="{DynamicResource Nur.Bg.Input}"/>
-            <Border x:Name="PART_Indicator" CornerRadius="3" Background="{DynamicResource Nur.Accent}" HorizontalAlignment="Left"/>
+            <Border x:Name="PART_Indicator" CornerRadius="3" Background="{DynamicResource Nur.Accent}" HorizontalAlignment="Left">
+              <Border.Effect><DropShadowEffect Color="#A3E635" BlurRadius="10" ShadowDepth="0" Opacity="0.5"/></Border.Effect>
+            </Border>
           </Grid>
         </ControlTemplate>
       </Setter.Value>
@@ -2451,6 +2609,13 @@ $script:XamlDark = @'
   <SolidColorBrush x:Key="Nur.Border.Spec" Color="#14FFFFFF"/>
   <SolidColorBrush x:Key="Nur.Border.Spec.Hover" Color="#26FFFFFF"/>
   <SolidColorBrush x:Key="Nur.Border.Glow" Color="#5584CC16"/>
+  <!-- Luz ambiental en el borde de las tarjetas: lima muy tenue en las esquinas sup-izq e inf-der; el resto queda igual que Nur.Border.Spec -->
+  <LinearGradientBrush x:Key="Nur.Border.Ambient" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#3884CC16" Offset="0"/>
+    <GradientStop Color="#14FFFFFF" Offset="0.32"/>
+    <GradientStop Color="#14FFFFFF" Offset="0.68"/>
+    <GradientStop Color="#2284CC16" Offset="1"/>
+  </LinearGradientBrush>
   <SolidColorBrush x:Key="Nur.Text" Color="#FFFFFF"/>
   <SolidColorBrush x:Key="Nur.Text2" Color="#8A8D93"/>
 
@@ -2480,7 +2645,12 @@ $script:XamlDark = @'
   <SolidColorBrush x:Key="Nur.Scrim" Color="#99000000"/>
   <SolidColorBrush x:Key="Nur.Scroll.Thumb" Color="#2EFFFFFF"/>
   <SolidColorBrush x:Key="Nur.Scroll.Thumb.Hover" Color="#5CFFFFFF"/>
-  <SolidColorBrush x:Key="Nur.Hero.Border" Color="#14FFFFFF"/>
+  <LinearGradientBrush x:Key="Nur.Hero.Border" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#44A3E635" Offset="0"/>
+    <GradientStop Color="#14FFFFFF" Offset="0.4"/>
+    <GradientStop Color="#14FFFFFF" Offset="0.7"/>
+    <GradientStop Color="#2284CC16" Offset="1"/>
+  </LinearGradientBrush>
   <SolidColorBrush x:Key="Nur.Hero.Chip" Color="#26FFFFFF"/>
   <SolidColorBrush x:Key="Nur.Hero.Btn" Color="#33FFFFFF"/>
   <SolidColorBrush x:Key="Nur.Hero.Btn.Hover" Color="#4DFFFFFF"/>

@@ -12,6 +12,13 @@
   <SolidColorBrush x:Key="Nur.Border.Spec" Color="#14FFFFFF"/>
   <SolidColorBrush x:Key="Nur.Border.Spec.Hover" Color="#26FFFFFF"/>
   <SolidColorBrush x:Key="Nur.Border.Glow" Color="#5584CC16"/>
+  <!-- Luz ambiental en el borde de las tarjetas: lima muy tenue en las esquinas sup-izq e inf-der; el resto queda igual que Nur.Border.Spec -->
+  <LinearGradientBrush x:Key="Nur.Border.Ambient" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#3884CC16" Offset="0"/>
+    <GradientStop Color="#14FFFFFF" Offset="0.32"/>
+    <GradientStop Color="#14FFFFFF" Offset="0.68"/>
+    <GradientStop Color="#2284CC16" Offset="1"/>
+  </LinearGradientBrush>
   <SolidColorBrush x:Key="Nur.Text" Color="#FFFFFF"/>
   <SolidColorBrush x:Key="Nur.Text2" Color="#8A8D93"/>
 
@@ -41,7 +48,12 @@
   <SolidColorBrush x:Key="Nur.Scrim" Color="#99000000"/>
   <SolidColorBrush x:Key="Nur.Scroll.Thumb" Color="#2EFFFFFF"/>
   <SolidColorBrush x:Key="Nur.Scroll.Thumb.Hover" Color="#5CFFFFFF"/>
-  <SolidColorBrush x:Key="Nur.Hero.Border" Color="#14FFFFFF"/>
+  <LinearGradientBrush x:Key="Nur.Hero.Border" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#44A3E635" Offset="0"/>
+    <GradientStop Color="#14FFFFFF" Offset="0.4"/>
+    <GradientStop Color="#14FFFFFF" Offset="0.7"/>
+    <GradientStop Color="#2284CC16" Offset="1"/>
+  </LinearGradientBrush>
   <SolidColorBrush x:Key="Nur.Hero.Chip" Color="#26FFFFFF"/>
   <SolidColorBrush x:Key="Nur.Hero.Btn" Color="#33FFFFFF"/>
   <SolidColorBrush x:Key="Nur.Hero.Btn.Hover" Color="#4DFFFFFF"/>
