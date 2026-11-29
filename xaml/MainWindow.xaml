@@ -188,6 +188,29 @@
       </Setter>
     </Style>
 
+    <!-- Cuadro de texto de vidrio -->
+    <Style x:Key="GlassTextBox" TargetType="TextBox">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="CaretBrush" Value="White"/>
+      <Setter Property="SelectionBrush" Value="#66FFFFFF"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Padding" Value="12,9"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="Bd" CornerRadius="10" Background="#1AFFFFFF" BorderBrush="#40FFFFFF" BorderThickness="1">
+              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalScrollBarVisibility="Hidden"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="#99FFFFFF"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <!-- Barra de scroll fina -->
     <Style TargetType="ScrollBar">
       <Setter Property="Width" Value="8"/>
@@ -282,6 +305,7 @@
               <RadioButton x:Name="NavOptimizar" Style="{StaticResource NavItem}" Tag="&#xE945;" Content="Optimizar" IsChecked="True" GroupName="nav"/>
               <RadioButton x:Name="NavPersonalizar" Style="{StaticResource NavItem}" Tag="&#xE771;" Content="Personalizar" GroupName="nav"/>
               <RadioButton x:Name="NavMantenimiento" Style="{StaticResource NavItem}" Tag="&#xE713;" Content="Mantenimiento" GroupName="nav"/>
+              <RadioButton x:Name="NavComandos" Style="{StaticResource NavItem}" Tag="&#xE756;" Content="Comandos" GroupName="nav"/>
               <RadioButton x:Name="NavRegistro" Style="{StaticResource NavItem}" Tag="&#xE8A5;" Content="Registro" GroupName="nav"/>
             </StackPanel>
           </DockPanel>
@@ -319,6 +343,49 @@
             </ScrollViewer>
             <ScrollViewer x:Name="PageMantenimiento" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
               <StackPanel x:Name="PanelMantenimiento" Margin="0,0,10,0"/>
+            </ScrollViewer>
+            <ScrollViewer x:Name="PageComandos" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+              <StackPanel Margin="0,0,10,0">
+                <Border Style="{StaticResource GlassCard}" Padding="22,18">
+                  <StackPanel>
+                    <TextBlock Text="¿Querés ejecutar estos comandos?" FontSize="17" FontWeight="SemiBold"/>
+                    <TextBlock TextWrapping="Wrap" Foreground="#B3FFFFFF" FontSize="12.5" Margin="0,6,0,10"
+                               Text="Esta lista es tuya: agregá, quitá o editá los comandos a mano. Marcá los que quieras y tocá Ejecutar. Antes te muestro exactamente qué se va a correr, y el resultado queda en la pestaña Registro. Corren con permisos de administrador."/>
+                    <TextBlock x:Name="CmdFilePath" TextWrapping="Wrap" Foreground="#80FFFFFF" FontSize="11.5" Margin="0,0,0,14"/>
+                    <StackPanel Orientation="Horizontal">
+                      <Button x:Name="CmdRun" Style="{StaticResource GlassButton}" Content="Ejecutar los marcados" Margin="0,0,10,0"/>
+                      <Button x:Name="CmdOpen" Style="{StaticResource GlassButton}" Content="Abrir el archivo" Margin="0,0,10,0"/>
+                      <Button x:Name="CmdReload" Style="{StaticResource GlassButton}" Content="Recargar"/>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+
+                <StackPanel x:Name="PanelComandos" Margin="0,16,0,0"/>
+
+                <TextBlock Text="Agregar un comando" FontSize="16" FontWeight="SemiBold" Margin="6,8,0,8"/>
+                <Border Style="{StaticResource GlassCard}" Padding="22,18" Margin="0,0,0,24">
+                  <StackPanel>
+                    <TextBlock Text="Nombre" Foreground="#B3FFFFFF" FontSize="12" Margin="2,0,0,5"/>
+                    <TextBox x:Name="CmdNewName" Style="{StaticResource GlassTextBox}"/>
+                    <TextBlock Text="Descripción (opcional)" Foreground="#B3FFFFFF" FontSize="12" Margin="2,12,0,5"/>
+                    <TextBox x:Name="CmdNewDesc" Style="{StaticResource GlassTextBox}"/>
+                    <TextBlock Text="Comando" Foreground="#B3FFFFFF" FontSize="12" Margin="2,12,0,5"/>
+                    <TextBox x:Name="CmdNewText" Style="{StaticResource GlassTextBox}" FontFamily="Consolas" AcceptsReturn="True"
+                             TextWrapping="Wrap" MinHeight="80" MaxHeight="160" VerticalScrollBarVisibility="Auto"/>
+                    <Grid Margin="0,14,0,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <ToggleButton x:Name="CmdNewIsCmd" Style="{StaticResource Switch}" VerticalAlignment="Center"/>
+                      <TextBlock Grid.Column="1" Text="Es un comando de CMD (si no, se corre en PowerShell)" Foreground="#CCFFFFFF" FontSize="12.5"
+                                 VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"/>
+                      <Button x:Name="CmdAdd" Grid.Column="2" Style="{StaticResource GlassButton}" Content="Agregar" MinWidth="110"/>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
             </ScrollViewer>
             <Border x:Name="PageRegistro" Style="{StaticResource GlassCard}" Visibility="Collapsed" Padding="14">
               <TextBox x:Name="LogBox" IsReadOnly="True" Background="Transparent" BorderThickness="0"

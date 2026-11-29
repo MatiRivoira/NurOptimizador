@@ -94,12 +94,14 @@ $script:PageUI = @{
     Optimizar    = $script:window.FindName('PageOptimizar')
     Personalizar = $script:window.FindName('PagePersonalizar')
     Mantenimiento = $script:window.FindName('PageMantenimiento')
+    Comandos     = $script:window.FindName('PageComandos')
     Registro     = $script:window.FindName('PageRegistro')
 }
 $script:Nav = @{
     Optimizar    = $script:window.FindName('NavOptimizar')
     Personalizar = $script:window.FindName('NavPersonalizar')
     Mantenimiento = $script:window.FindName('NavMantenimiento')
+    Comandos     = $script:window.FindName('NavComandos')
     Registro     = $script:window.FindName('NavRegistro')
 }
 $script:Panels = @{
@@ -111,6 +113,7 @@ $script:PageInfo = @{
     Optimizar    = @('Optimizar', 'Privacidad, rendimiento y limpieza de Windows')
     Personalizar = @('Personalizar', 'Cómo se ve y se comporta el Explorador y el sistema')
     Mantenimiento = @('Mantenimiento', 'Limpieza y reparación del sistema')
+    Comandos     = @('Comandos', 'Tus propios comandos: los editás a mano y los ejecutás cuando quieras')
     Registro     = @('Registro', 'Todo lo que hizo la app en esta sesión')
 }
 # Qué categoría del JSON va en qué página
@@ -141,7 +144,7 @@ function Show-Page([string]$Name) {
     }
     $script:PageTitle.Text = $script:PageInfo[$Name][0]
     $script:PageSub.Text   = $script:PageInfo[$Name][1]
-    $script:SearchBorder.Visibility = if ($Name -eq 'Registro') { 'Collapsed' } else { 'Visible' }
+    $script:SearchBorder.Visibility = if ($Name -in 'Registro', 'Comandos') { 'Collapsed' } else { 'Visible' }
 }
 
 function New-TweakRow($Tweak, [bool]$ShowSeparator) {
@@ -676,6 +679,240 @@ $script:window.FindName('WzDoneAdvanced').Add_Click({ Enter-Advanced })
 $script:window.FindName('WzDoneClose').Add_Click({ $script:window.Close() })
 
 Show-WizardPage 'Restore'
+
+# ---------- Pestaña Comandos: lista propia, editable a mano ----------
+$script:CmdFile   = Join-Path $script:AppDir 'comandos.json'
+$script:CmdChecks = @()
+
+function Get-DefaultCommands {
+    return @(
+        [pscustomobject]@{ Nombre = 'Vaciar la caché DNS'; Descripcion = 'Soluciona páginas que no cargan por datos viejos de DNS.'; Comando = 'ipconfig /flushdns'; Tipo = 'cmd' },
+        [pscustomobject]@{ Nombre = 'Ver el estado de los servicios de impresión'; Descripcion = 'Solo muestra información, no cambia nada.'; Comando = 'Get-Service Spooler, PrintNotify | Format-Table Name, Status, StartType -AutoSize'; Tipo = 'powershell' },
+        [pscustomobject]@{ Nombre = 'Ver los últimos puntos de restauración'; Descripcion = 'Solo muestra información, no cambia nada.'; Comando = 'Get-ComputerRestorePoint | Select-Object -Last 5 | Format-Table SequenceNumber, Description, CreationTime -AutoSize'; Tipo = 'powershell' }
+    )
+}
+
+function Save-Commands($List) {
+    $json = ConvertTo-Json -InputObject @($List) -Depth 5
+    # PowerShell 5.1 escribe ' & < > como \uXXXX: se deshace para que el archivo sea cómodo de editar a mano
+    $json = $json -replace '\\u0027', "'" -replace '\\u0026', '&' -replace '\\u003c', '<' -replace '\\u003e', '>'
+    [System.IO.File]::WriteAllText($script:CmdFile, $json, (New-Object System.Text.UTF8Encoding $true))
+}
+
+function Read-Commands {
+    if (-not (Test-Path $script:CmdFile)) { Save-Commands (Get-DefaultCommands) }
+    try { return @((Get-Content $script:CmdFile -Raw -Encoding UTF8) | ConvertFrom-Json) }
+    catch {
+        Write-Log "No se pudo leer comandos.json (revisá que el formato sea correcto): $($_.Exception.Message)"
+        return @()
+    }
+}
+
+function New-CommandRow($Cmd, [bool]$ShowSeparator) {
+    $grid = New-Object Windows.Controls.Grid
+    $c1 = New-Object Windows.Controls.ColumnDefinition
+    $c1.Width = [Windows.GridLength]::new(1, [Windows.GridUnitType]::Star)
+    $c2 = New-Object Windows.Controls.ColumnDefinition
+    $c2.Width = [Windows.GridLength]::Auto
+    [void]$grid.ColumnDefinitions.Add($c1)
+    [void]$grid.ColumnDefinitions.Add($c2)
+
+    $left = New-Object Windows.Controls.StackPanel
+    $name = New-Object Windows.Controls.TextBlock
+    $name.Text = [string]$Cmd.Nombre
+    $name.FontSize = 14
+    $name.FontWeight = [Windows.FontWeights]::SemiBold
+    $name.Foreground = [Windows.Media.Brushes]::White
+    [void]$left.Children.Add($name)
+
+    if ($Cmd.Descripcion) {
+        $desc = New-Object Windows.Controls.TextBlock
+        $desc.Text = [string]$Cmd.Descripcion
+        $desc.TextWrapping = 'Wrap'
+        $desc.FontSize = 12
+        $desc.Foreground = Get-Brush '#B3FFFFFF'
+        $desc.Margin = [Windows.Thickness]::new(0, 3, 0, 0)
+        [void]$left.Children.Add($desc)
+    }
+
+    $code = New-Object Windows.Controls.TextBlock
+    $code.Text = [string]$Cmd.Comando
+    $code.FontFamily = New-Object Windows.Media.FontFamily('Consolas')
+    $code.FontSize = 12
+    $code.TextWrapping = 'Wrap'
+    $code.Foreground = Get-Brush '#FFCFCFCF'
+    $code.Margin = [Windows.Thickness]::new(0, 6, 0, 0)
+    [void]$left.Children.Add($code)
+
+    $kind = if ($Cmd.Tipo -eq 'cmd') { 'CMD' } else { 'PowerShell' }
+    $chip = New-Object Windows.Controls.Border
+    $chip.CornerRadius = [Windows.CornerRadius]::new(8)
+    $chip.Padding = [Windows.Thickness]::new(8, 2, 8, 2)
+    $chip.Margin = [Windows.Thickness]::new(0, 8, 0, 0)
+    $chip.HorizontalAlignment = 'Left'
+    $chip.Background = Get-Brush '#1AFFFFFF'
+    $chip.BorderBrush = Get-Brush '#33FFFFFF'
+    $chip.BorderThickness = [Windows.Thickness]::new(1)
+    $chipText = New-Object Windows.Controls.TextBlock
+    $chipText.Text = $kind
+    $chipText.FontSize = 11
+    $chipText.Foreground = Get-Brush '#FFD0D0D0'
+    $chip.Child = $chipText
+    [void]$left.Children.Add($chip)
+
+    $right = New-Object Windows.Controls.StackPanel
+    $right.Orientation = 'Horizontal'
+    $right.VerticalAlignment = 'Center'
+    $right.Margin = [Windows.Thickness]::new(20, 0, 0, 0)
+
+    $rm = New-Object Windows.Controls.Button
+    $rm.Style = $script:window.FindResource('GlassButton')
+    $rm.Content = 'Quitar'
+    $rm.Margin = [Windows.Thickness]::new(0, 0, 14, 0)
+    $rm.Tag = $Cmd
+    $rm.Add_Click({
+        param($sender, $e)
+        $c = $sender.Tag
+        $ans = [Windows.MessageBox]::Show(('¿Quitar el comando "{0}" de la lista?' -f $c.Nombre), 'NurOptimizador', 'YesNo', 'Question')
+        if ($ans -ne 'Yes') { return }
+        $rest = @(Read-Commands | Where-Object { -not ($_.Nombre -eq $c.Nombre -and $_.Comando -eq $c.Comando) })
+        Save-Commands $rest
+        Show-Commands
+    })
+
+    $sw = New-Object Windows.Controls.Primitives.ToggleButton
+    $sw.Style = $script:window.FindResource('Switch')
+    $sw.VerticalAlignment = 'Center'
+    $sw.Tag = $Cmd
+    $sw.IsChecked = $false
+
+    [void]$right.Children.Add($rm)
+    [void]$right.Children.Add($sw)
+    [Windows.Controls.Grid]::SetColumn($right, 1)
+    [void]$grid.Children.Add($left)
+    [void]$grid.Children.Add($right)
+
+    $row = New-Object Windows.Controls.Border
+    $row.Padding = [Windows.Thickness]::new(20, 14, 20, 14)
+    if ($ShowSeparator) {
+        $row.BorderThickness = [Windows.Thickness]::new(0, 0, 0, 1)
+        $row.BorderBrush = Get-Brush '#1AFFFFFF'
+    }
+    $row.Child = $grid
+    $row.Tag = $sw
+    return $row
+}
+
+function Show-Commands {
+    $panel = $script:window.FindName('PanelComandos')
+    $panel.Children.Clear()
+    $script:CmdChecks = @()
+    $script:window.FindName('CmdFilePath').Text = "Archivo: $($script:CmdFile)"
+    $cmds = @(Read-Commands)
+    if ($cmds.Count -eq 0) {
+        $empty = New-Object Windows.Controls.TextBlock
+        $empty.Text = 'No hay comandos en la lista. Agregá uno abajo o editá el archivo y tocá Recargar.'
+        $empty.Foreground = Get-Brush '#B3FFFFFF'
+        $empty.TextWrapping = 'Wrap'
+        $empty.Margin = [Windows.Thickness]::new(6, 0, 0, 0)
+        [void]$panel.Children.Add($empty)
+        return
+    }
+    $card = New-Object Windows.Controls.Border
+    $card.Style = $script:window.FindResource('GlassCard')
+    $stack = New-Object Windows.Controls.StackPanel
+    $card.Child = $stack
+    for ($k = 0; $k -lt $cmds.Count; $k++) {
+        $row = New-CommandRow $cmds[$k] ($k -lt $cmds.Count - 1)
+        [void]$stack.Children.Add($row)
+        $script:CmdChecks += $row.Tag
+    }
+    [void]$panel.Children.Add($card)
+}
+
+# Corre un comando en un proceso aparte (así no puede tumbar la app), captura lo que imprime y lo pasa al Registro
+function Invoke-UserCommand($Cmd) {
+    Write-Log "Ejecutando: $($Cmd.Nombre)"
+    $id     = [guid]::NewGuid().ToString('N')
+    $outF   = Join-Path $env:TEMP "nur-cmd-$id.out"
+    $errF   = Join-Path $env:TEMP "nur-cmd-$id.err"
+    try {
+        if ($Cmd.Tipo -eq 'cmd') {
+            $exe  = Join-Path $env:SystemRoot 'System32\cmd.exe'
+            $argLine = '/c chcp 65001 >nul & ' + $Cmd.Comando
+        }
+        else {
+            $exe  = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+            $text = '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; ' + $Cmd.Comando
+            $argLine = '-NoProfile -ExecutionPolicy Bypass -EncodedCommand ' + [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($text))
+        }
+        $p  = Start-Process -FilePath $exe -ArgumentList $argLine -NoNewWindow -PassThru -RedirectStandardOutput $outF -RedirectStandardError $errF
+        $null = $p.Handle      # sin esto, ExitCode puede salir vacío en procesos que terminan rápido
+        $sw = [System.Diagnostics.Stopwatch]::StartNew()
+        while (-not $p.HasExited) {
+            Start-Sleep -Milliseconds 300
+            Update-UI
+            if ($sw.Elapsed.TotalMinutes -gt 15) { $p.Kill(); Write-Log '  Se detuvo: pasaron 15 minutos sin terminar.'; break }
+        }
+        foreach ($f in $outF, $errF) {
+            $txt = if (Test-Path $f) { Get-Content $f -Raw -Encoding UTF8 -ErrorAction SilentlyContinue } else { $null }
+            if ($txt) {
+                $lines = @(($txt -split "`r?`n") | Where-Object { $_.Trim() })
+                foreach ($line in ($lines | Select-Object -First 80)) { Write-Log "    $line" }
+                if ($lines.Count -gt 80) { Write-Log "    ... ($($lines.Count - 80) líneas más)" }
+            }
+        }
+        Write-Log "  Terminó con código $($p.ExitCode)."
+    }
+    catch { Write-Log "  ERROR: $($_.Exception.Message)" }
+    finally { Remove-Item $outF, $errF -Force -ErrorAction SilentlyContinue }
+}
+
+function Invoke-SelectedCommands {
+    $sel = @($script:CmdChecks | Where-Object { $_.IsChecked } | ForEach-Object { $_.Tag })
+    if ($sel.Count -eq 0) {
+        [void][Windows.MessageBox]::Show('Marcá al menos un comando.', 'NurOptimizador', 'OK', 'Information')
+        return
+    }
+    $list = ($sel | ForEach-Object {
+        $cmdText = [string]$_.Comando
+        if ($cmdText.Length -gt 220) { $cmdText = $cmdText.Substring(0, 220) + '...' }
+        "- $($_.Nombre)`n    $cmdText"
+    }) -join "`n`n"
+    $ans = [Windows.MessageBox]::Show("¿Querés ejecutar estos comandos?`n`n$list`n`nVan a correr con permisos de administrador.", 'NurOptimizador', 'YesNo', 'Question')
+    if ($ans -ne 'Yes') { return }
+    foreach ($c in $sel) { Invoke-UserCommand $c }
+    Write-Log 'Comandos terminados.'
+    $script:Nav['Registro'].IsChecked = $true      # mostrar el resultado
+}
+
+$script:window.FindName('CmdRun').Add_Click({ Invoke-SelectedCommands })
+$script:window.FindName('CmdReload').Add_Click({ Show-Commands })
+$script:window.FindName('CmdOpen').Add_Click({
+    if (-not (Test-Path $script:CmdFile)) { Save-Commands (Get-DefaultCommands) }
+    Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\notepad.exe') -ArgumentList ('"' + $script:CmdFile + '"')
+})
+$script:window.FindName('CmdAdd').Add_Click({
+    $nameBox = $script:window.FindName('CmdNewName')
+    $descBox = $script:window.FindName('CmdNewDesc')
+    $textBox = $script:window.FindName('CmdNewText')
+    $isCmd   = $script:window.FindName('CmdNewIsCmd')
+    if (-not $nameBox.Text.Trim() -or -not $textBox.Text.Trim()) {
+        [void][Windows.MessageBox]::Show('Falta el nombre o el comando.', 'NurOptimizador', 'OK', 'Information')
+        return
+    }
+    $all = @(Read-Commands)
+    $all += [pscustomobject]@{
+        Nombre      = $nameBox.Text.Trim()
+        Descripcion = $descBox.Text.Trim()
+        Comando     = $textBox.Text.Trim()
+        Tipo        = $(if ($isCmd.IsChecked) { 'cmd' } else { 'powershell' })
+    }
+    Save-Commands $all
+    $nameBox.Text = ''; $descBox.Text = ''; $textBox.Text = ''; $isCmd.IsChecked = $false
+    Show-Commands
+})
+Show-Commands
 
 # Versión visible: debajo del nombre (barra lateral y pantalla de inicio) y en el Registro
 function Set-AppText([string]$Name, [string]$Text) {
