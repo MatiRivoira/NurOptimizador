@@ -687,7 +687,7 @@ function Restore-EdgeRegionPolicy {
     Write-Log '    Archivo de política regional restaurado.'
 }
 
-function Remove-Edge {
+function Remove-EdgeCore {
     if (-not (Test-EdgeInstalled)) { Write-Log '  Edge no está instalado.'; return }
     $guid = '{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}'          # Microsoft Edge (canal estable)
     $pol  = 'HKLM:\SOFTWARE\Policies\Microsoft\EdgeUpdate'
@@ -742,6 +742,32 @@ function Remove-Edge {
     if (-not (Test-Path $upd)) { New-Item -Path $upd -Force | Out-Null }
     Set-ItemProperty -Path $upd -Name 'DoNotUpdateToEdgeWithChromium' -Value 1 -Type DWord -Force
     Write-Log '  Edge desinstalado. Se bloqueó su reinstalación automática.'
+}
+
+# Si "Desactivar Microsoft Edge" estaba activo, sus servicios, tareas y política de actualización estorban al desinstalar:
+# se habilitan solo durante la desinstalación y, si Edge no se pudo quitar, se vuelven a dejar como estaban.
+function Remove-Edge {
+    if (-not (Test-EdgeInstalled)) { Write-Log '  Edge no está instalado.'; return }
+    $guid = '{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}'
+    $pol  = 'HKLM:\SOFTWARE\Policies\Microsoft\EdgeUpdate'
+    $pname = "Update$guid"
+    $prevPol = (Get-ItemProperty -Path $pol -Name $pname -ErrorAction SilentlyContinue).$pname
+    $prevSvc = @{}
+    foreach ($n in 'edgeupdate', 'edgeupdatem') {
+        $s = Get-Service -Name $n -ErrorAction SilentlyContinue
+        if ($s) { $prevSvc[$n] = [string]$s.StartType; if ($s.StartType -eq 'Disabled') { Set-Service -Name $n -StartupType Manual -ErrorAction SilentlyContinue } }
+    }
+    $prevTasks = @(Get-ScheduledTask -TaskName 'MicrosoftEdgeUpdate*' -ErrorAction SilentlyContinue | Where-Object { $_.State -eq 'Disabled' })
+    if ($prevTasks.Count -gt 0) { Enable-EdgeUpdateTasks }
+    if ($null -ne $prevPol) { Remove-ItemProperty -Path $pol -Name $pname -ErrorAction SilentlyContinue }
+    try { Remove-EdgeCore }
+    finally {
+        if (Test-EdgeInstalled) {
+            if ($null -ne $prevPol) { Set-ItemProperty -Path $pol -Name $pname -Value $prevPol -Type DWord -Force -ErrorAction SilentlyContinue }
+            foreach ($n in $prevSvc.Keys) { Set-Service -Name $n -StartupType $prevSvc[$n] -ErrorAction SilentlyContinue }
+            foreach ($t in $prevTasks) { Disable-ScheduledTask -InputObject $t -ErrorAction SilentlyContinue | Out-Null }
+        }
+    }
 }
 
 function Disable-EdgeUpdateTasks {

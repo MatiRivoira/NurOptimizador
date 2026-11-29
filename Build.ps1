@@ -30,7 +30,12 @@ $content = @(
 ) -join "`n`n"
 
 [IO.File]::WriteAllText($out, $content, (New-Object Text.UTF8Encoding $false))
+# Copia para correr en local: con BOM, porque Windows PowerShell 5.1 lee como ANSI un .ps1 sin BOM y rompe tildes y ñ.
+# La de arriba (sin BOM) es la que se usa con irm | iex.
+$outLocal = Join-Path $root 'dist\optimizer.local.ps1'
+[IO.File]::WriteAllText($outLocal, $content, (New-Object Text.UTF8Encoding $true))
 Write-Host "Generado: $out"
+Write-Host "Generado: $outLocal"
 
 # Set-ItemProperty : Intento de realizar una operación no válida.
 # En línea: 1741 Carácter: 5                                                                                                  +     Set-ItemProperty -Path $Path -Name $Name -Type $Type -Value (Conv ...                                                 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~                                                         + CategoryInfo          : PermissionDenied: (AllowNewsAndInterests:String) [Set-ItemProperty], UnauthorizedAccessExcep     tion                                                                                                                         + FullyQualifiedErrorId : System.UnauthorizedAccessException,Microsoft.PowerShell.Commands.SetItemPropertyCommand
