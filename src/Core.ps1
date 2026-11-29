@@ -3,7 +3,7 @@ $script:AppDir     = Join-Path $env:LOCALAPPDATA 'NurOptimizador'
 $script:BackupFile = Join-Path $script:AppDir 'backup.clixml'
 $script:LogBox     = $null
 $script:UiReady    = $false
-$script:AppVersion = '2.0'   # se sube con cada cambio, así se ve si la app se actualizó
+$script:AppVersion = '2.1'   # se sube con cada cambio, así se ve si la app se actualizó
 
 # =====================================================================================================
 #  ZONA EDITABLE: PESTAÑA "COMANDOS"
@@ -299,7 +299,15 @@ function Invoke-Action {
                         $app | Remove-AppxPackage -AllUsers -ErrorAction Stop
                         Write-Log "  Quitada: $($app.Name)"
                     }
-                    catch { Write-Log "  No se pudo quitar $($app.Name): $($_.Exception.Message)" }   # no frena el resto del lote
+                    catch {
+                        $errAll = $_.Exception.Message
+                        try {
+                            # Reintento solo para el usuario actual (a veces -AllUsers falla por dependencias)
+                            Remove-AppxPackage -Package $app.PackageFullName -ErrorAction Stop
+                            Write-Log "  Quitada (solo usuario actual): $($app.Name)"
+                        }
+                        catch { Write-Log "  No se pudo quitar $($app.Name): $errAll" }   # no frena el resto del lote
+                    }
                 }
                 foreach ($pp in @($prov | Where-Object { $_.DisplayName -like $pkg })) {
                     try {

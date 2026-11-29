@@ -389,16 +389,22 @@ $script:Tweaks = @'
     "Kind": "action",
     "Category": "IA",
     "Name": "Quitar IA de Windows (apps, servicio y Recall)",
-    "Description": "Desinstala las apps de Copilot, apaga el servicio WSAIFabricSvc (AI Fabric), quita la característica Recall (solo existe en PCs Copilot+) y desactiva las tareas programadas de IA. Puede requerir reiniciar.",
+    "Description": "Desinstala Copilot y los componentes de IA (CoreAI, AI Fabric, AugLoop), apaga el servicio WSAIFabricSvc (AI Fabric), quita la característica Recall (solo existe en PCs Copilot+), desactiva las tareas programadas de IA y activa la política Remove Microsoft Copilot app. Puede requerir reiniciar.",
     "Risk": "Medio",
-    "Confirm": "Se van a desinstalar las apps de Copilot, apagar el servicio de IA de Windows y quitar Recall.\n\nLas apps se pueden reinstalar desde la Microsoft Store, pero este botón no las restaura.\n\n¿Continuar?",
+    "Confirm": "Se van a desinstalar Copilot y los componentes de IA, apagar el servicio de IA de Windows y quitar Recall.\n\nLas apps se pueden reinstalar desde la Microsoft Store, pero este botón no las restaura.\n\n¿Continuar?",
     "appx": [
-      "Microsoft.Copilot",
-      "MicrosoftWindows.Client.CoPilot",
-      "Microsoft.Windows.Ai.Copilot.Provider"
+      "Microsoft.Copilot*",
+      "MicrosoftWindows.Client.CoPilot*",
+      "Microsoft.Windows.Ai.Copilot.Provider*",
+      "MicrosoftWindows.Client.CoreAI*",
+      "Microsoft.AIFabric.CBS*",
+      "Microsoft.Windows.AugLoop.CBS*"
+    ],
+    "processes": [
+      "Copilot"
     ],
     "commands": {
-      "apply": "Set-Service -Name WSAIFabricSvc -StartupType Disabled -ErrorAction SilentlyContinue; Stop-Service -Name WSAIFabricSvc -Force -ErrorAction SilentlyContinue; Disable-WindowsOptionalFeature -FeatureName Recall -Online -NoRestart -ErrorAction SilentlyContinue | Out-Null; Get-ScheduledTask -TaskPath '\\Microsoft\\Windows\\WindowsAI\\*' -ErrorAction SilentlyContinue | Disable-ScheduledTask -ErrorAction SilentlyContinue | Out-Null"
+      "apply": "Set-Service -Name WSAIFabricSvc -StartupType Disabled -ErrorAction SilentlyContinue; Stop-Service -Name WSAIFabricSvc -Force -ErrorAction SilentlyContinue; Disable-WindowsOptionalFeature -FeatureName Recall -Online -NoRestart -ErrorAction SilentlyContinue | Out-Null; Get-ScheduledTask -TaskPath '\\Microsoft\\Windows\\WindowsAI\\*' -ErrorAction SilentlyContinue | Disable-ScheduledTask -ErrorAction SilentlyContinue | Out-Null; New-Item -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsAI' -Force | Out-Null; New-ItemProperty -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsAI' -Name RemoveMicrosoftCopilotApp -PropertyType DWord -Value 1 -Force | Out-Null"
     },
     "Quick": true
   },
@@ -1362,9 +1368,9 @@ $script:Tweaks = @'
     "Kind": "action",
     "Category": "Limpieza",
     "Name": "Quitar apps preinstaladas innecesarias",
-    "Description": "Desinstala Noticias, Clima y el resto de apps de Bing (Búsqueda, Finanzas, Deportes), Obtener ayuda, Consejos, Solitario, Feedback Hub, Clipchamp, Office Hub, Contactos, Power Automate, To Do, Cortana, Cámara, Reloj, Family Safety, Teams, Outlook nuevo, Phone Link y Dispositivos móviles (Enlace móvil), Quick Assist, Grabadora de sonido, Notas rápidas, Dev Home, Escritorio remoto (app de la Store y Conexión a Escritorio remoto clásica, en Windows 11 23H2 o superior) y las apps de Xbox (Xbox, Xbox Live, Game Bar). No toca la Store, Fotos ni la Calculadora. Windows puede pedir reiniciar al terminar.",
+    "Description": "Desinstala Noticias, Clima y el resto de apps de Bing (Búsqueda, Finanzas, Deportes), Obtener ayuda, Consejos, Solitario, Feedback Hub, Clipchamp, Office Hub, Contactos, Power Automate, To Do, Cortana, Cámara, Reloj, Family Safety, Teams, Outlook nuevo, Phone Link y Dispositivos móviles (Enlace móvil), Quick Assist, Grabadora de sonido, Notas rápidas, Dev Home, Start Experiences App, Escritorio remoto (app de la Store y Conexión a Escritorio remoto clásica, en Windows 11 23H2 o superior) y las apps de Xbox (Xbox, Xbox Live, Game Bar, Game Assist de Edge). No toca la Store, Fotos ni la Calculadora. Windows puede pedir reiniciar al terminar.",
     "Risk": "Medio",
-    "Confirm": "Se van a desinstalar las apps preinstaladas de la lista (incluidas Cámara, Reloj, Teams, Outlook nuevo, Phone Link y Dispositivos móviles, Quick Assist, Grabadora, Notas rápidas, Dev Home, Escritorio remoto (Store y Conexión a Escritorio remoto clásica), las apps de Bing y las de Xbox) para todos los usuarios.\n\nOjo con Xbox: al quitar Xbox Identity Provider algunos juegos de la Store o Game Pass pueden dejar de iniciar sesión, y con un procesador AMD Ryzen X3D o si usás Win+Alt+B (HDR) conviene dejar Game Bar.\n\nAl quitar Conexión a Escritorio remoto, Windows puede pedir reiniciar la PC: guardá tu trabajo antes.\n\nSe pueden volver a instalar desde la Microsoft Store, pero este botón no las restaura.\n\n¿Continuar?",
+    "Confirm": "Se van a desinstalar las apps preinstaladas de la lista (incluidas Cámara, Reloj, Teams, Outlook nuevo, Phone Link y Dispositivos móviles, Quick Assist, Grabadora, Notas rápidas, Dev Home, Start Experiences App, Escritorio remoto (Store y Conexión a Escritorio remoto clásica), las apps de Bing y las de Xbox) para todos los usuarios.\n\nOjo con Xbox: al quitar Xbox Identity Provider algunos juegos de la Store o Game Pass pueden dejar de iniciar sesión, y con un procesador AMD Ryzen X3D o si usás Win+Alt+B (HDR) conviene dejar Game Bar.\n\nAl quitar Conexión a Escritorio remoto, Windows puede pedir reiniciar la PC: guardá tu trabajo antes.\n\nSe pueden volver a instalar desde la Microsoft Store, pero este botón no las restaura.\n\n¿Continuar?",
     "appx": [
       "Microsoft.BingSearch*",
       "Microsoft.BingNews*",
@@ -1393,6 +1399,7 @@ $script:Tweaks = @'
       "Microsoft.WindowsSoundRecorder",
       "Microsoft.MicrosoftStickyNotes",
       "Microsoft.Windows.DevHome*",
+      "Microsoft.StartExperiencesApp*",
       "Microsoft.RemoteDesktop*",
       "Microsoft.Xbox.TCUI*",
       "Microsoft.XboxApp*",
@@ -1400,7 +1407,9 @@ $script:Tweaks = @'
       "Microsoft.XboxGameOverlay*",
       "Microsoft.XboxGamingOverlay*",
       "Microsoft.XboxIdentityProvider*",
-      "Microsoft.XboxSpeechToTextOverlay*"
+      "Microsoft.XboxSpeechToTextOverlay*",
+      "Microsoft.XboxGameCallableUI*",
+      "Microsoft.Edge.GameAssist*"
     ],
     "Quick": true,
     "capabilities": [
@@ -2755,7 +2764,7 @@ $script:AppDir     = Join-Path $env:LOCALAPPDATA 'NurOptimizador'
 $script:BackupFile = Join-Path $script:AppDir 'backup.clixml'
 $script:LogBox     = $null
 $script:UiReady    = $false
-$script:AppVersion = '2.0'   # se sube con cada cambio, así se ve si la app se actualizó
+$script:AppVersion = '2.1'   # se sube con cada cambio, así se ve si la app se actualizó
 
 # =====================================================================================================
 #  ZONA EDITABLE: PESTAÑA "COMANDOS"
@@ -3051,7 +3060,15 @@ function Invoke-Action {
                         $app | Remove-AppxPackage -AllUsers -ErrorAction Stop
                         Write-Log "  Quitada: $($app.Name)"
                     }
-                    catch { Write-Log "  No se pudo quitar $($app.Name): $($_.Exception.Message)" }   # no frena el resto del lote
+                    catch {
+                        $errAll = $_.Exception.Message
+                        try {
+                            # Reintento solo para el usuario actual (a veces -AllUsers falla por dependencias)
+                            Remove-AppxPackage -Package $app.PackageFullName -ErrorAction Stop
+                            Write-Log "  Quitada (solo usuario actual): $($app.Name)"
+                        }
+                        catch { Write-Log "  No se pudo quitar $($app.Name): $errAll" }   # no frena el resto del lote
+                    }
                 }
                 foreach ($pp in @($prov | Where-Object { $_.DisplayName -like $pkg })) {
                     try {
