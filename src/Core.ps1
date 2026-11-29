@@ -27,37 +27,37 @@ $script:AppVersion = '1.4.1'   # se sube con cada cambio, así se ve si la app s
 
 # --- Textos de la pestaña ---
 $script:CommandsTab = @{
-    Menu          = 'Comandos'                                   # el texto del botón en la barra lateral
-    Titulo        = 'Comandos'                                   # el título grande de la página
-    Subtitulo     = 'Tus comandos, listos para ejecutar'         # la línea gris debajo del título
-    Pregunta      = '¿Querés ejecutar estos comandos?'           # el encabezado de la tarjeta de arriba
-    Texto         = 'Marcá los que quieras y tocá Ejecutar. Antes te muestro exactamente qué se va a correr, y el resultado queda en la pestaña Registro.'
-    BotonEjecutar = 'Ejecutar los marcados'                      # el texto del botón
-    Confirmar     = '¿Querés ejecutar estos comandos?'           # el título del cuadro de confirmación
+    Menu          = 'Activar windows'
+    Titulo        = 'Activar windows'
+    Subtitulo     = 'Comandos para activar windows'
+    Pregunta      = 'Activar windows'
+    Texto         = ''
+    BotonEjecutar = 'Activar'
+    Confirmar     = ''
 }
 
-# --- Tus comandos ---
+# --- Tus comandos (se ejecutan todos en orden sin selección previa) ---
 $script:HardcodedCommands = @(
     @{
-        Nombre      = 'Activar windows'
-        Descripcion = 'Paso 1'
-        Tipo        = 'cmd'
-        Marcado     = $false
+        Nombre      = 'Paso 1 - Clave GVLK'
+        Descripcion = 'Instala la clave de producto'
+        Tipo        = 'powershell'
         Comando     = 'slmgr /ipk W269N-WFGWX-YVC9B-4J6C9-T83GX'
+        Marcado     = $true
     }
     @{
-        Nombre      = 'Activar windows'
-        Descripcion = 'Paso 2'
+        Nombre      = 'Paso 2 - Servidor KMS'
+        Descripcion = 'Configura el host KMS'
         Tipo        = 'powershell'
-        Marcado     = $false
         Comando     = 'slmgr /skms kms.digiboy.ir'
+        Marcado     = $true
     }
     @{
-        Nombre      = 'Activar windows'
-        Descripcion = 'Muestra cómo se escribe un comando de varias líneas.'
+        Nombre      = 'Paso 3 - Activación'
+        Descripcion = 'Ejecuta la activación en línea'
         Tipo        = 'powershell'
-        Marcado     = $false
         Comando     = 'slmgr /ato'
+        Marcado     = $true
     }
 )
 

@@ -680,83 +680,57 @@ $script:window.FindName('WzDoneClose').Add_Click({ $script:window.Close() })
 
 Show-WizardPage 'Restore'
 
-# ---------- Pestaña Comandos: lista fija, definida en la ZONA EDITABLE de src/Core.ps1 ----------
+# ---------- Pestaña Activar windows: solo botón de ejecución automática ----------
 $script:CmdChecks = @()
 
-function New-CommandRow($Cmd, [bool]$ShowSeparator) {
-    $grid = New-Object Windows.Controls.Grid
-    $c1 = New-Object Windows.Controls.ColumnDefinition
-    $c1.Width = [Windows.GridLength]::new(1, [Windows.GridUnitType]::Star)
-    $c2 = New-Object Windows.Controls.ColumnDefinition
-    $c2.Width = [Windows.GridLength]::Auto
-    [void]$grid.ColumnDefinitions.Add($c1)
-    [void]$grid.ColumnDefinitions.Add($c2)
-
-    $left = New-Object Windows.Controls.StackPanel
-    $name = New-Object Windows.Controls.TextBlock
-    $name.Text = [string]$Cmd.Nombre
-    $name.FontSize = 14
-    $name.FontWeight = [Windows.FontWeights]::SemiBold
-    $name.Foreground = [Windows.Media.Brushes]::White
-    [void]$left.Children.Add($name)
-
-    if ($Cmd.Descripcion) {
-        $desc = New-Object Windows.Controls.TextBlock
-        $desc.Text = [string]$Cmd.Descripcion
-        $desc.TextWrapping = 'Wrap'
-        $desc.FontSize = 12
-        $desc.Foreground = Get-Brush '#B3FFFFFF'
-        $desc.Margin = [Windows.Thickness]::new(0, 3, 0, 0)
-        [void]$left.Children.Add($desc)
+function Invoke-AllCommands {
+    foreach ($cmd in @($script:HardcodedCommands)) {
+        if (-not $cmd -or -not $cmd.Comando) { continue }
+        if ($cmd.Tipo -eq 'cmd') {
+            $proc = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', $cmd.Comando -Wait -PassThru -NoNewWindow
+            if ($proc.ExitCode -ne 0) {
+                if (Get-Command Write-Log -ErrorAction SilentlyContinue) {
+                    Write-Log "Falló comando CMD ($($cmd.Nombre)): código $($proc.ExitCode)"
+                }
+            }
+        }
+        else {
+            try {
+                $sb = [scriptblock]::Create($cmd.Comando)
+                & $sb | Out-Null
+            }
+            catch {
+                if (Get-Command Write-Log -ErrorAction SilentlyContinue) {
+                    Write-Log "Error en PowerShell ($($cmd.Nombre)): $($_.Exception.Message)"
+                }
+            }
+        }
     }
-
-    $code = New-Object Windows.Controls.TextBlock
-    $code.Text = [string]$Cmd.Comando
-    $code.FontFamily = New-Object Windows.Media.FontFamily('Consolas')
-    $code.FontSize = 12
-    $code.TextWrapping = 'Wrap'
-    $code.Foreground = Get-Brush '#FFCFCFCF'
-    $code.Margin = [Windows.Thickness]::new(0, 6, 0, 0)
-    [void]$left.Children.Add($code)
-
-    $kind = if ($Cmd.Tipo -eq 'cmd') { 'CMD' } else { 'PowerShell' }
-    $chip = New-Object Windows.Controls.Border
-    $chip.CornerRadius = [Windows.CornerRadius]::new(8)
-    $chip.Padding = [Windows.Thickness]::new(8, 2, 8, 2)
-    $chip.Margin = [Windows.Thickness]::new(0, 8, 0, 0)
-    $chip.HorizontalAlignment = 'Left'
-    $chip.Background = Get-Brush '#1AFFFFFF'
-    $chip.BorderBrush = Get-Brush '#33FFFFFF'
-    $chip.BorderThickness = [Windows.Thickness]::new(1)
-    $chipText = New-Object Windows.Controls.TextBlock
-    $chipText.Text = $kind
-    $chipText.FontSize = 11
-    $chipText.Foreground = Get-Brush '#FFD0D0D0'
-    $chip.Child = $chipText
-    [void]$left.Children.Add($chip)
-
-    $sw = New-Object Windows.Controls.Primitives.ToggleButton
-    $sw.Style = $script:window.FindResource('Switch')
-    $sw.VerticalAlignment = 'Center'
-    $sw.Margin = [Windows.Thickness]::new(20, 0, 0, 0)
-    $sw.Tag = $Cmd
-    $sw.IsChecked = [bool]$Cmd.Marcado
-
-    [Windows.Controls.Grid]::SetColumn($sw, 1)
-    [void]$grid.Children.Add($left)
-    [void]$grid.Children.Add($sw)
-
-    $row = New-Object Windows.Controls.Border
-    $row.Padding = [Windows.Thickness]::new(20, 14, 20, 14)
-    if ($ShowSeparator) {
-        $row.BorderThickness = [Windows.Thickness]::new(0, 0, 0, 1)
-        $row.BorderBrush = Get-Brush '#1AFFFFFF'
-    }
-    $row.Child = $grid
-    $row.Tag = $sw
-    return $row
 }
 
+# Si en XAML tenés un contenedor para la lista de comandos (ej. CmdList o CmdPanel), ocultalo:
+$cmdContainer = $script:window.FindName('CmdList')
+if ($cmdContainer) { $cmdContainer.Visibility = 'Collapsed' }
+
+# Conectá el botón de ejecutar (cambiá 'BtnActivar' por el x:Name real de tu botón en XAML)
+$btnActivar = $script:window.FindName('BtnActivar')
+if ($btnActivar) {
+    $btnActivar.Add_Click({
+        param($sender, $e)
+        if ($script:CommandsTab.Confirmar) {
+            $ans = [Windows.MessageBox]::Show($script:CommandsTab.Confirmar, 'NurOptimizador', 'YesNo', 'Question')
+            if ($ans -ne 'Yes') { return }
+        }
+        $sender.IsEnabled = $false
+        $sender.Content = 'Activando...'
+        Update-UI
+
+        Invoke-AllCommands
+
+        $sender.Content = if ($script:CommandsTab.BotonEjecutar) { $script:CommandsTab.BotonEjecutar } else { 'Activar' }
+        $sender.IsEnabled = $true
+    })
+} 
 function Show-Commands {
     $panel = $script:window.FindName('PanelComandos')
     $panel.Children.Clear()
