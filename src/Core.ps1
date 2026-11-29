@@ -32,7 +32,7 @@ $script:CommandsTab = @{
     Titulo        = 'Activación de Windows'
     Subtitulo     = 'Gestioná y completá la activación de tu sistema en un solo clic'
     Pregunta      = '¿Querés activar Windows ahora?'
-    Texto         = "Este proceso configura la licencia correspondiente y verifica la activación del sistema de forma automática.`n`n• Asegurate de tener conexión a internet antes de empezar.`n• Al finalizar, vas a poder ver el resultado detallado en la pestaña Registro."
+    Texto         = "Este proceso configura la licencia correspondiente y verifica la activación del sistema de forma automática."
     BotonEjecutar = 'Activar Windows'
     Confirmar     = 'Se va a iniciar el proceso de activación de Windows.'
 }

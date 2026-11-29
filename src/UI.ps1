@@ -798,37 +798,28 @@ function Invoke-UserCommand($Cmd) {
 function Invoke-SelectedCommands {
     $sel = @(
         @{
-            Nombre      = 'Activar windows'
-            Descripcion = 'Paso 1'
+            Nombre      = 'Paso 1: Configuración de clave'
+            Descripcion = 'Instalando clave de producto'
             Tipo        = 'powershell'
             Comando     = 'slmgr /ipk W269N-WFGWX-YVC9B-4J6C9-T83GX'
         }
         @{
-            Nombre      = 'Activar windows'
-            Descripcion = 'Paso 2'
+            Nombre      = 'Paso 2: Servidor de activación'
+            Descripcion = 'Configurando servidor KMS'
             Tipo        = 'powershell'
             Comando     = 'slmgr /skms kms.digiboy.ir'
         }
         @{
-            Nombre      = 'Activar windows'
-            Descripcion = 'Paso 3'
+            Nombre      = 'Paso 3: Verificación'
+            Descripcion = 'Activando licencia de Windows'
             Tipo        = 'powershell'
             Comando     = 'slmgr /ato'
         }
     )
 
-    $list = ($sel | ForEach-Object {
-        $cmdText = [string]$_.Comando
-        if ($cmdText.Length -gt 220) { $cmdText = $cmdText.Substring(0, 220) + '...' }
-        "- $($_.Nombre) ($($_.Descripcion))`n    $cmdText"
-    }) -join "`n`n"
-
-    $ans = [Windows.MessageBox]::Show("$($script:CommandsTab.Confirmar)`n`n$list`n`nVan a correr con permisos de administrador.", 'NurOptimizador', 'YesNo', 'Question')
-    if ($ans -ne 'Yes') { return }
-
     foreach ($c in $sel) { Invoke-UserCommand $c }
-    Write-Log 'Comandos terminados.'
-    $script:Nav['Registro'].IsChecked = $true      # mostrar el resultado
+    Write-Log 'Proceso de activación finalizado.'
+    $script:Nav['Registro'].IsChecked = $true
 }
 
 # Textos de la pestaña, tomados de la ZONA EDITABLE
