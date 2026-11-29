@@ -1351,12 +1351,15 @@
     "Kind": "action",
     "Category": "Limpieza",
     "Name": "Quitar apps preinstaladas innecesarias",
-    "Description": "Desinstala Noticias, Clima, Obtener ayuda, Consejos, Solitario, Feedback Hub, Clipchamp, Office Hub, Contactos, Power Automate, To Do, Cortana, Cámara, Reloj, Family Safety, Teams, Outlook nuevo, Phone Link, Quick Assist, Grabadora de sonido y Notas rápidas. No toca la Store, Xbox, Fotos ni la Calculadora.",
+    "Description": "Desinstala Noticias, Clima y el resto de apps de Bing (Búsqueda, Finanzas, Deportes), Obtener ayuda, Consejos, Solitario, Feedback Hub, Clipchamp, Office Hub, Contactos, Power Automate, To Do, Cortana, Cámara, Reloj, Family Safety, Teams, Outlook nuevo, Phone Link y Dispositivos móviles (Enlace móvil), Quick Assist, Grabadora de sonido, Notas rápidas, Dev Home, Escritorio remoto (app de la Store y Conexión a Escritorio remoto clásica, en Windows 11 23H2 o superior) y las apps de Xbox (Xbox, Xbox Live, Game Bar). No toca la Store, Fotos ni la Calculadora. Windows puede pedir reiniciar al terminar.",
     "Risk": "Medio",
-    "Confirm": "Se van a desinstalar las apps preinstaladas de la lista (incluidas Cámara, Reloj, Teams, Outlook nuevo, Phone Link, Quick Assist, Grabadora y Notas rápidas) para todos los usuarios.\n\nSe pueden volver a instalar desde la Microsoft Store, pero este botón no las restaura.\n\n¿Continuar?",
+    "Confirm": "Se van a desinstalar las apps preinstaladas de la lista (incluidas Cámara, Reloj, Teams, Outlook nuevo, Phone Link y Dispositivos móviles, Quick Assist, Grabadora, Notas rápidas, Dev Home, Escritorio remoto (Store y Conexión a Escritorio remoto clásica), las apps de Bing y las de Xbox) para todos los usuarios.\n\nOjo con Xbox: al quitar Xbox Identity Provider algunos juegos de la Store o Game Pass pueden dejar de iniciar sesión, y con un procesador AMD Ryzen X3D o si usás Win+Alt+B (HDR) conviene dejar Game Bar.\n\nAl quitar Conexión a Escritorio remoto, Windows puede pedir reiniciar la PC: guardá tu trabajo antes.\n\nSe pueden volver a instalar desde la Microsoft Store, pero este botón no las restaura.\n\n¿Continuar?",
     "appx": [
-      "Microsoft.BingNews",
-      "Microsoft.BingWeather",
+      "Microsoft.BingSearch*",
+      "Microsoft.BingNews*",
+      "Microsoft.BingWeather*",
+      "Microsoft.BingFinance*",
+      "Microsoft.BingSports*",
       "Microsoft.GetHelp",
       "Microsoft.Getstarted",
       "Microsoft.MicrosoftSolitaireCollection",
@@ -1373,15 +1376,37 @@
       "MSTeams",
       "MicrosoftTeams",
       "Microsoft.OutlookForWindows",
-      "Microsoft.YourPhone",
+      "Microsoft.YourPhone*",
+      "MicrosoftWindows.CrossDevice*",
       "MicrosoftCorporationII.QuickAssist",
       "Microsoft.WindowsSoundRecorder",
-      "Microsoft.MicrosoftStickyNotes"
+      "Microsoft.MicrosoftStickyNotes",
+      "Microsoft.Windows.DevHome*",
+      "Microsoft.RemoteDesktop*",
+      "Microsoft.Xbox.TCUI*",
+      "Microsoft.XboxApp*",
+      "Microsoft.GamingApp*",
+      "Microsoft.XboxGameOverlay*",
+      "Microsoft.XboxGamingOverlay*",
+      "Microsoft.XboxIdentityProvider*",
+      "Microsoft.XboxSpeechToTextOverlay*"
     ],
     "Quick": true,
     "capabilities": [
       "App.Support.QuickAssist"
-    ]
+    ],
+    "processes": [
+      "DevHome",
+      "CrossDeviceResume",
+      "PhoneExperienceHost",
+      "YourPhone",
+      "GameBar",
+      "GameBarFTServer",
+      "GameBarPresenceWriter"
+    ],
+    "commands": {
+      "apply": "Disable-GameBarIntegration; $b = [Environment]::OSVersion.Version.Build; $m = Join-Path $env:SystemRoot 'System32\\mstsc.exe'; if ($b -lt 22631) { Write-Log '  Conexión a Escritorio remoto: requiere Windows 11 23H2 o superior, se omite.' } elseif (-not (Test-Path $m)) { Write-Log '  Conexión a Escritorio remoto: ya no está instalada.' } else { Write-Log '  Desinstalando Conexión a Escritorio remoto (Windows puede pedir reiniciar)...'; Start-Process -FilePath $m -ArgumentList '/uninstall' -Wait }"
+    }
   },
   {
     "Id": "RemoveOneDrive",

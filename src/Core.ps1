@@ -277,19 +277,43 @@ function Clear-TempFiles {
 }
 
 # Acciones de un solo uso (limpieza, reparación): sin undo. Devuelve $true/$false
+# Claves opcionales del tweak: appx (patrones con *), capabilities, processes (se cierran antes de quitar), commands.apply
 function Invoke-Action {
     param($Tweak)
     Write-Log "Ejecutando: $($Tweak.Name)"
     try {
-        foreach ($pkg in $Tweak.appx) {
-            $found = Get-AppxPackage -AllUsers -Name $pkg -ErrorAction SilentlyContinue
-            if ($found) {
-                $found | Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue
-                Write-Log "  Quitada: $pkg"
+        # Cerrar procesos que bloquean los paquetes (Dev Home, Enlace Móvil, Game Bar...)
+        foreach ($proc in $Tweak.processes) {
+            $running = Get-Process -Name $proc -ErrorAction SilentlyContinue
+            if ($running) {
+                $running | Stop-Process -Force -ErrorAction SilentlyContinue
+                Write-Log "  Proceso cerrado: $proc"
             }
-            Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue |
-                Where-Object { $_.DisplayName -eq $pkg } |
-                Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null
+        }
+        if ($Tweak.appx) {
+            # Se consulta una sola vez: Get-AppxProvisionedPackage es lento y antes se llamaba por cada paquete
+            $prov = @(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue)
+            foreach ($pkg in $Tweak.appx) {
+                foreach ($app in @(Get-AppxPackage -AllUsers -Name $pkg -ErrorAction SilentlyContinue)) {
+                    try {
+                        $app | Remove-AppxPackage -AllUsers -ErrorAction Stop
+                        Write-Log "  Quitada: $($app.Name)"
+                    }
+                    catch { Write-Log "  No se pudo quitar $($app.Name): $($_.Exception.Message)" }   # no frena el resto del lote
+                }
+                foreach ($pp in @($prov | Where-Object { $_.DisplayName -like $pkg })) {
+                    try {
+                        Remove-AppxProvisionedPackage -Online -PackageName $pp.PackageName -ErrorAction Stop | Out-Null
+                        Write-Log "  Quitada de la imagen (usuarios nuevos): $($pp.DisplayName)"
+                    }
+                    catch { Write-Log "  No se pudo quitar de la imagen $($pp.DisplayName): $($_.Exception.Message)" }
+                }
+            }
+            # Verificación final: avisa de los que Windows protege y siguen instalados
+            $quedan = @(Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue | Where-Object {
+                $n = $_.Name; [bool]($Tweak.appx | Where-Object { $n -like $_ })
+            } | Select-Object -ExpandProperty Name -Unique)
+            if ($quedan.Count -gt 0) { Write-Log "  Siguen instaladas (protegidas por Windows): $($quedan -join ', ')" }
         }
         foreach ($cap in $Tweak.capabilities) {
             Get-WindowsCapability -Online -Name "$cap*" -ErrorAction SilentlyContinue | Where-Object { $_.State -eq 'Installed' } | ForEach-Object {
