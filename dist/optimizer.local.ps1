@@ -389,7 +389,7 @@ $script:Tweaks = @'
     "Kind": "action",
     "Category": "IA",
     "Name": "Quitar IA de Windows (apps, servicio y Recall)",
-    "Description": "Desinstala Copilot y los componentes de IA (CoreAI, AI Fabric, AugLoop), apaga el servicio WSAIFabricSvc (AI Fabric), quita la característica Recall (solo existe en PCs Copilot+), desactiva las tareas programadas de IA y activa la política Remove Microsoft Copilot app. Puede requerir reiniciar.",
+    "Description": "Desinstala Copilot (app de la Store y versión de escritorio) y los componentes de IA (CoreAI, AI Fabric, AugLoop), apaga el servicio WSAIFabricSvc (AI Fabric), quita la característica Recall (solo existe en PCs Copilot+), desactiva las tareas programadas de IA y activa la política Remove Microsoft Copilot app. Puede requerir reiniciar.",
     "Risk": "Medio",
     "Confirm": "Se van a desinstalar Copilot y los componentes de IA, apagar el servicio de IA de Windows y quitar Recall.\n\nLas apps se pueden reinstalar desde la Microsoft Store, pero este botón no las restaura.\n\n¿Continuar?",
     "appx": [
@@ -404,7 +404,7 @@ $script:Tweaks = @'
       "Copilot"
     ],
     "commands": {
-      "apply": "Set-Service -Name WSAIFabricSvc -StartupType Disabled -ErrorAction SilentlyContinue; Stop-Service -Name WSAIFabricSvc -Force -ErrorAction SilentlyContinue; Disable-WindowsOptionalFeature -FeatureName Recall -Online -NoRestart -ErrorAction SilentlyContinue | Out-Null; Get-ScheduledTask -TaskPath '\\Microsoft\\Windows\\WindowsAI\\*' -ErrorAction SilentlyContinue | Disable-ScheduledTask -ErrorAction SilentlyContinue | Out-Null; New-Item -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsAI' -Force | Out-Null; New-ItemProperty -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsAI' -Name RemoveMicrosoftCopilotApp -PropertyType DWord -Value 1 -Force | Out-Null"
+      "apply": "Set-Service -Name WSAIFabricSvc -StartupType Disabled -ErrorAction SilentlyContinue; Stop-Service -Name WSAIFabricSvc -Force -ErrorAction SilentlyContinue; Disable-WindowsOptionalFeature -FeatureName Recall -Online -NoRestart -ErrorAction SilentlyContinue | Out-Null; Get-ScheduledTask -TaskPath '\\Microsoft\\Windows\\WindowsAI\\*' -ErrorAction SilentlyContinue | Disable-ScheduledTask -ErrorAction SilentlyContinue | Out-Null; New-Item -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsAI' -Force | Out-Null; New-ItemProperty -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsAI' -Name RemoveMicrosoftCopilotApp -PropertyType DWord -Value 1 -Force | Out-Null; $p1 = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\\Copilot\\Application\\*\\Installer\\copilot_setup.exe'; $p2 = Join-Path $env:ProgramFiles 'Microsoft\\Copilot\\Application\\*\\Installer\\copilot_setup.exe'; $cp = Get-ChildItem -Path $p1,$p2 -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if ($cp) { Write-Log '  Desinstalando Copilot (versión de escritorio)...'; $r = Start-Process -FilePath $cp.FullName -ArgumentList '--uninstall','--mscopilot','--channel=stable','--system-level','--verbose-logging' -Wait -PassThru -WindowStyle Hidden; Write-Log \"  Instalador de Copilot terminó (código $($r.ExitCode)).\" } else { Write-Log '  Copilot de escritorio: no se encontró el instalador.' }"
     },
     "Quick": true
   },
