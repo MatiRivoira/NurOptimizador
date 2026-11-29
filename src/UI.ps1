@@ -152,8 +152,11 @@ function Show-Page([string]$Name) {
     $script:PageTitle.Text = $script:PageInfo[$Name][0]
     $script:PageSub.Text   = $script:PageInfo[$Name][1]
     $script:SearchBorder.Visibility = if ($Name -in 'Registro', 'Comandos') { 'Collapsed' } else { 'Visible' }
+    $ph = $script:window.FindName('PageHeader')
+    if ($ph) { $ph.Visibility = if ($Name -eq 'Optimizar') { 'Collapsed' } else { 'Visible' } }
 }
 
+# ---------- Filas horizontales de tweaks (lista vertical de ancho completo) ----------
 function New-TweakRow($Tweak, [bool]$ShowSeparator) {
     $grid = New-Object Windows.Controls.Grid
     foreach ($w in @([Windows.GridLength]::new(1, [Windows.GridUnitType]::Star), [Windows.GridLength]::Auto, [Windows.GridLength]::Auto)) {
@@ -162,24 +165,28 @@ function New-TweakRow($Tweak, [bool]$ShowSeparator) {
         [void]$grid.ColumnDefinitions.Add($c)
     }
 
+    # Izquierda: título + descripción completa (sin recortar)
     $left = New-Object Windows.Controls.StackPanel
     $left.VerticalAlignment = 'Center'
     $name = New-Object Windows.Controls.TextBlock
     $name.Text = $Tweak.Name
     Set-NurStyle $name 'Nur.Name'
+    $name.FontSize = 15
+    $name.TextWrapping = 'Wrap'
     $desc = New-Object Windows.Controls.TextBlock
     $desc.Text = $Tweak.Description
     Set-NurStyle $desc 'Nur.Desc'
-    $desc.Margin = [Windows.Thickness]::new(0, 3, 0, 0)
+    $desc.TextWrapping = 'Wrap'
+    $desc.Margin = [Windows.Thickness]::new(0, 4, 0, 0)
     [void]$left.Children.Add($name)
     [void]$left.Children.Add($desc)
     [void]$grid.Children.Add($left)
 
-    # Badge de riesgo (ícono + texto + color), en su propia columna junto al interruptor
+    # Derecha: badge de riesgo + interruptor / botón
     $badge = New-NurRiskBadge $Tweak.Risk
     if ($badge) {
         $badge.VerticalAlignment = 'Center'
-        $badge.Margin = [Windows.Thickness]::new(16, 0, 0, 0)
+        $badge.Margin = [Windows.Thickness]::new(20, 0, 16, 0)
         [Windows.Controls.Grid]::SetColumn($badge, 1)
         [void]$grid.Children.Add($badge)
     }
@@ -191,7 +198,6 @@ function New-TweakRow($Tweak, [bool]$ShowSeparator) {
         $sw.Content = 'Ejecutar'
         $sw.MinWidth = 100
         $sw.VerticalAlignment = 'Center'
-        $sw.Margin = [Windows.Thickness]::new(20, 0, 0, 0)
         $sw.Tag = $Tweak
         $sw.Add_Click({
             param($sender, $e)
@@ -215,7 +221,6 @@ function New-TweakRow($Tweak, [bool]$ShowSeparator) {
         $sw = New-Object Windows.Controls.Primitives.ToggleButton
         Set-NurStyle $sw 'Switch'
         $sw.VerticalAlignment = 'Center'
-        $sw.Margin = [Windows.Thickness]::new(20, 0, 0, 0)
         $sw.Tag = $Tweak
         $sw.IsChecked = [bool](Test-TweakApplied $Tweak)   # antes de enganchar el evento Click
 
@@ -247,9 +252,7 @@ function New-TweakRow($Tweak, [bool]$ShowSeparator) {
     [void]$grid.Children.Add($sw)
 
     $row = New-Object Windows.Controls.Border
-    Set-NurStyle $row 'Nur.Row'
-    $row.Padding = [Windows.Thickness]::new(18, 14, 18, 14)
-    if ($ShowSeparator) { $row.BorderThickness = [Windows.Thickness]::new(0, 0, 0, 1) }   # el color sale del tema
+    Set-NurStyle $row 'Nur.TweakCard'
     $row.Child = $grid
     $row.Tag = $sw
     # Toda la fila es clicable para los interruptores (las acciones piden clic explícito en el botón)
@@ -264,28 +267,26 @@ function New-TweakRow($Tweak, [bool]$ShowSeparator) {
     return $row
 }
 
-# ---------- Construir las páginas desde tweaks.json ----------
+# ---------- Construir las páginas desde tweaks.json (lista vertical por grupo) ----------
 foreach ($group in ($script:Tweaks | Group-Object Category)) {
     $pageKey = if ($script:CategoryPage.ContainsKey($group.Name)) { $script:CategoryPage[$group.Name] } else { 'Optimizar' }
 
     $section = New-Object Windows.Controls.StackPanel
-    $section.Margin = [Windows.Thickness]::new(0, 0, 0, 20)
+    $section.Margin = [Windows.Thickness]::new(0, 0, 0, 14)
 
     $title = New-Object Windows.Controls.TextBlock
     $title.Text = $group.Name
     Set-NurStyle $title 'Nur.GroupTitle'
-    $title.Margin = [Windows.Thickness]::new(16, 0, 0, 8)
+    $title.Margin = [Windows.Thickness]::new(2, 0, 0, 10)
 
-    $card = New-Object Windows.Controls.Border
-    $card.Style = $script:window.FindResource('GlassCard')
-    $stack = New-Object Windows.Controls.StackPanel
-    $card.Child = $stack
+    $list = New-Object Windows.Controls.StackPanel
 
     $items = @($group.Group)
     $rows = New-Object System.Collections.ArrayList
     for ($i = 0; $i -lt $items.Count; $i++) {
-        $row = New-TweakRow $items[$i] ($i -lt $items.Count - 1)
-        [void]$stack.Children.Add($row)
+        $row = New-TweakRow $items[$i] $false
+        $row.Margin = [Windows.Thickness]::new(0, 0, 0, 10)
+        [void]$list.Children.Add($row)
         [void]$rows.Add(@{
             Element = $row
             Text    = ("$($items[$i].Name) $($items[$i].Description) $($group.Name)").ToLower()
@@ -293,7 +294,7 @@ foreach ($group in ($script:Tweaks | Group-Object Category)) {
     }
 
     [void]$section.Children.Add($title)
-    [void]$section.Children.Add($card)
+    [void]$section.Children.Add($list)
     [void]$script:Panels[$pageKey].Children.Add($section)
     [void]$script:Sections.Add(@{ Element = $section; Rows = $rows; Page = $pageKey })
 }
@@ -716,8 +717,7 @@ if ($btnActivar) {
     $btnActivar.Add_Click({
         param($sender, $e)
         if ($script:CommandsTab.Confirmar) {
-            $ans = [Windows.MessageBox]::Show($script:CommandsTab.Confirmar, 'NurOptimizador', 'YesNo', 'Question')
-            if ($ans -ne 'Yes') { return }
+            if (-not (Show-NurConfirm -Title 'NurOptimizador' -Message $script:CommandsTab.Confirmar -ConfirmText 'Continuar')) { return }
         }
         $sender.IsEnabled = $false
         $sender.Content = 'Activando...'
@@ -737,7 +737,7 @@ function Show-Commands {
     if ($cmds.Count -eq 0) {
         $empty = New-Object Windows.Controls.TextBlock
         $empty.Text = 'No hay comandos todavía. Agregalos en la ZONA EDITABLE de src/Core.ps1.'
-        $empty.Foreground = Get-Brush '#B3FFFFFF'
+        $empty.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Nur.Text2')
         $empty.TextWrapping = 'Wrap'
         $empty.Margin = [Windows.Thickness]::new(6, 0, 0, 0)
         [void]$panel.Children.Add($empty)
@@ -838,6 +838,37 @@ Set-AppText 'SideVersion' "v$($script:AppVersion)"
 Set-AppText 'WzVersion'   "v$($script:AppVersion)"
 Write-Log "NurOptimizador v$($script:AppVersion)"
 
+# ---------- Hero (perfil recomendado), botones del header y maximizar ----------
+function Update-Hero {
+    $tog = @($script:Controls.Values | Where-Object { $_ -is [Windows.Controls.Primitives.ToggleButton] })
+    $script:HeroOn    = @($tog | Where-Object { [bool]$_.IsChecked }).Count
+    $script:HeroTotal = $tog.Count
+    Set-AppText 'HeroActive' "$($script:HeroOn) / $($script:HeroTotal)"
+}
+
+function Invoke-HeroApply {
+    $script:window.FindName('Sidebar').Visibility = 'Collapsed'
+    $script:window.FindName('ContentArea').Visibility = 'Collapsed'
+    $script:Wizard.Visibility = 'Visible'
+    Show-WizardPage 'Mode'
+    Start-QuickMode
+}
+
+Set-AppText 'HeroQuick'  "$quickCount ajustes"
+Set-AppText 'HeroSystem' "Build $([Environment]::OSVersion.Version.Build)"
+foreach ($c in @($script:Controls.Values)) {
+    if ($c -is [Windows.Controls.Primitives.ToggleButton]) {
+        $c.Add_Checked({ Update-Hero })
+        $c.Add_Unchecked({ Update-Hero })
+    }
+}
+Update-Hero
+$avail = 0
+foreach ($sec in $script:Sections) { if ($sec.Page -eq 'Optimizar') { $avail += $sec.Rows.Count } }
+Set-AppText 'AvailCount' "$avail ajustes"
+
+$script:window.FindName('HeroApply').Add_Click({ Invoke-HeroApply })
+$script:window.FindName('BtnLog').Add_Click({ $script:Nav['Registro'].IsChecked = $true })
 $script:UiReady = $true
 Show-Page 'Optimizar'
 Write-Log 'Listo. Cada interruptor aplica o revierte el ajuste al instante.'

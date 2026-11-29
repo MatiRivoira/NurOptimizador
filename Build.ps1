@@ -1,4 +1,4 @@
-# Junta config + xaml + src en un único dist\optimizer.ps1
+﻿# Junta config + xaml + src en un único dist\optimizer.ps1
 $root = $PSScriptRoot
 $out  = Join-Path $root 'dist\optimizer.ps1'
 New-Item (Split-Path $out) -ItemType Directory -Force | Out-Null
@@ -7,9 +7,8 @@ $json = Get-Content "$root\config\tweaks.json" -Raw -Encoding UTF8
 $null = $json | ConvertFrom-Json   # valida el JSON; falla si está roto
 $xaml = Get-Content "$root\xaml\MainWindow.xaml" -Raw -Encoding UTF8
 $xamlControls = Get-Content "$root\xaml\Controls.xaml"    -Raw -Encoding UTF8
-$xamlLight    = Get-Content "$root\xaml\Theme.Light.xaml" -Raw -Encoding UTF8
 $xamlDark     = Get-Content "$root\xaml\Theme.Dark.xaml"  -Raw -Encoding UTF8
-foreach ($x in $xamlControls, $xamlLight, $xamlDark) { $null = [xml]$x }   # valida que el XAML sea XML bien formado
+foreach ($x in $xamlControls, $xamlDark) { $null = [xml]$x }   # valida que el XAML sea XML bien formado
 $core = Get-Content "$root\src\Core.ps1" -Raw -Encoding UTF8
 $theme = Get-Content "$root\src\Theme.ps1" -Raw -Encoding UTF8
 $ui   = Get-Content "$root\src\UI.ps1"   -Raw -Encoding UTF8
@@ -31,7 +30,6 @@ $content = @(
     "`$script:Tweaks = @'`n$json`n'@ | ConvertFrom-Json",
     "`$script:Xaml = @'`n$xaml`n'@",
     "`$script:XamlControls = @'`n$xamlControls`n'@",
-    "`$script:XamlLight = @'`n$xamlLight`n'@",
     "`$script:XamlDark = @'`n$xamlDark`n'@",
     $core,
     $theme,

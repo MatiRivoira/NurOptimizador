@@ -1497,19 +1497,17 @@ $script:Xaml = @'
         <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
 
-      <!-- ============ SIDEBAR ============ -->
-      <Border x:Name="Sidebar" Width="232" Visibility="Collapsed"
-              Background="{DynamicResource Nur.Bg.Sidebar}" BorderBrush="{DynamicResource Nur.Border}" BorderThickness="0,0,1,0">
-        <Grid Margin="14,48,14,16">
+      <!-- ============ SIDEBAR (mismo fondo que el resto, sin divisores) ============ -->
+      <Border x:Name="Sidebar" Width="232" Visibility="Collapsed" Background="Transparent">
+        <Grid Margin="18,26,18,22">
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
-          <StackPanel Orientation="Horizontal" Margin="6,0,0,22">
-            <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource Nur.Accent}">
-              <TextBlock Text="N" FontSize="19" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-              <TextBlock Text="NurOptimizador" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Nur.Text}"/>
+          <StackPanel Orientation="Horizontal" Margin="6,0,0,34">
+            <Image x:Name="SideLogo" Source="{DynamicResource Nur.AppIcon}" Width="34" Height="34"
+                   VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="NurOptimizador" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Nur.Text}"/>
               <TextBlock x:Name="SideVersion" FontSize="11" Foreground="{DynamicResource Nur.Text2}"/>
             </StackPanel>
           </StackPanel>
@@ -1518,43 +1516,88 @@ $script:Xaml = @'
             <RadioButton x:Name="NavOptimizar"     GroupName="nav" Style="{DynamicResource Nur.SidebarItem}" Tag="&#xE945;" Content="Optimizar" IsChecked="True"/>
             <RadioButton x:Name="NavPersonalizar"  GroupName="nav" Style="{DynamicResource Nur.SidebarItem}" Tag="&#xE771;" Content="Personalizar"/>
             <RadioButton x:Name="NavMantenimiento" GroupName="nav" Style="{DynamicResource Nur.SidebarItem}" Tag="&#xE713;" Content="Mantenimiento"/>
-            <RadioButton x:Name="NavComandos"      GroupName="nav" Style="{DynamicResource Nur.SidebarItem}" Tag="&#xE756;" Content="Comandos"/>
+            <RadioButton x:Name="NavComandos"      GroupName="nav" Style="{DynamicResource Nur.SidebarItem}" Tag="&#xE756;" Content="Activar Windows"/>
             <RadioButton x:Name="NavRegistro"      GroupName="nav" Style="{DynamicResource Nur.SidebarItem}" Tag="&#xE8A5;" Content="Registro"/>
           </StackPanel>
 
-          <Button x:Name="BtnRestore" Grid.Row="2" Style="{DynamicResource Nur.Button}" Content="Crear punto de restauración"/>
+          <Button x:Name="BtnRestore" Grid.Row="2" Style="{DynamicResource Nur.RestoreCard}" Content="Crear punto de restauración"/>
         </Grid>
       </Border>
 
       <!-- ============ CONTENIDO ============ -->
-      <Grid x:Name="ContentArea" Grid.Column="1" Margin="32,52,32,20" Visibility="Collapsed">
+
+      <Grid x:Name="ContentArea" Grid.Column="1" Margin="32,76,32,20" Visibility="Collapsed">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto"/><RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Grid Margin="0,0,0,18">
-          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-          <StackPanel>
-            <TextBlock x:Name="PageTitle" Style="{DynamicResource Nur.PageTitle}"/>
-            <TextBlock x:Name="PageSub" Style="{DynamicResource Nur.Subtitle}" Margin="0,2,0,0" TextWrapping="Wrap"/>
-          </StackPanel>
-          <Border x:Name="SearchBorder" Grid.Column="1" Width="240" Height="32" CornerRadius="8" VerticalAlignment="Top"
-                  Background="{DynamicResource Nur.Bg.Input}" Padding="10,0">
-            <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-              <TextBlock Text="&#xE721;" FontFamily="{DynamicResource Nur.Icons}" FontSize="13"
-                         Foreground="{DynamicResource Nur.Text2}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-              <Grid Grid.Column="1">
-                <TextBlock x:Name="SearchHint" Text="Buscar ajustes" FontSize="13" Foreground="{DynamicResource Nur.Text2}"
-                           VerticalAlignment="Center" IsHitTestVisible="False"/>
-                <TextBox x:Name="SearchBox" Style="{DynamicResource Nur.PlainTextBox}"/>
-              </Grid>
-            </Grid>
-          </Border>
-        </Grid>
+        <StackPanel x:Name="PageHeader" Margin="0,0,0,16">
+          <TextBlock x:Name="PageTitle" Style="{DynamicResource Nur.PageTitle}"/>
+          <TextBlock x:Name="PageSub" Style="{DynamicResource Nur.Subtitle}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
 
         <Grid Grid.Row="1">
-          <ScrollViewer x:Name="PageOptimizar" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="PanelOptimizar" Margin="0,0,10,24"/></ScrollViewer>
+          <ScrollViewer x:Name="PageOptimizar" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,10,24">
+              <!-- Hero: tarjeta ancha (70%) + tarjeta destacada (30%) -->
+              <Grid x:Name="HeroCard" Height="236" Margin="0,0,0,30">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="7*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
+
+                <Border CornerRadius="16" ClipToBounds="True" Background="{DynamicResource Nur.Hero.Left}"
+                        BorderBrush="{DynamicResource Nur.Hero.Border}" BorderThickness="1">
+                  <Grid Margin="28,22,28,24">
+                    <TextBlock Text="&#xE945;" FontFamily="{DynamicResource Nur.Icons}" FontSize="200" Opacity="0.07" IsHitTestVisible="False"
+                               Foreground="{DynamicResource Nur.Accent}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-10,0"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Left">
+                      <Border CornerRadius="8" Padding="11,4" Margin="0,0,8,0" Background="{DynamicResource Nur.Hero.Chip}">
+                        <TextBlock Text="Rendimiento" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Nur.Text}"/></Border>
+                      <Border CornerRadius="8" Padding="11,4" Margin="0,0,8,0" Background="{DynamicResource Nur.Hero.Chip}">
+                        <TextBlock Text="Privacidad" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Nur.Text}"/></Border>
+                      <Border CornerRadius="8" Padding="11,4" Background="{DynamicResource Nur.Hero.Chip}">
+                        <TextBlock Text="Baja Latencia" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Nur.Text}"/></Border>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left" MaxWidth="470">
+                      <TextBlock Text="Optimización Windows 11" FontSize="34" FontWeight="Bold" Foreground="{DynamicResource Nur.Text}" TextWrapping="Wrap"/>
+                      <TextBlock Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,8,0,0"
+                                 Text="Menos telemetría, menos procesos en segundo plano y un sistema más ágil. Cada ajuste se puede revertir."/>
+                      <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <TextBlock x:Name="HeroSystem" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Nur.Accent.Fg}" Text="-"/>
+                        <TextBlock Text="  ·  " FontSize="12" Foreground="{DynamicResource Nur.Text2}"/>
+                        <TextBlock x:Name="HeroQuick" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Nur.Accent.Fg}" Text="-"/>
+                        <TextBlock Text=" recomendados" FontSize="12" Foreground="{DynamicResource Nur.Text2}"/>
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+
+                <Border Grid.Column="2" CornerRadius="16" Background="{DynamicResource Nur.Hero.Right}">
+                  <Grid Margin="22,20,22,20">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <TextBlock Text="Perfil Recomendado" FontSize="21" FontWeight="Bold" Foreground="#FFFFFF" TextWrapping="Wrap"/>
+                    <TextBlock Grid.Row="1" Margin="0,6,0,0" FontSize="12.5" Foreground="#CCFFFFFF" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="52"
+                               Text="Aplica de una vez los ajustes recomendados de rendimiento y privacidad."/>
+                    <StackPanel Grid.Row="2" VerticalAlignment="Bottom" Orientation="Horizontal" Margin="0,0,0,12">
+                      <TextBlock x:Name="HeroActive" FontSize="22" FontWeight="Bold" Foreground="#FFFFFF" Text="-" VerticalAlignment="Bottom"/>
+                      <TextBlock Text="  ajustes activos" FontSize="11.5" Foreground="#B3FFFFFF" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+                    </StackPanel>
+                    <Button x:Name="HeroApply" Grid.Row="3" Style="{DynamicResource Nur.Button.Glass}">
+                      <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Aplicar todo" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="&#xE782;" FontFamily="{DynamicResource Nur.Icons}" FontSize="15" VerticalAlignment="Center"/>
+                      </Grid>
+                    </Button>
+                  </Grid>
+                </Border>
+              </Grid>
+
+              <Grid Margin="2,0,0,14">
+                <TextBlock Text="Ajustes disponibles" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Nur.Text}"/>
+                <TextBlock x:Name="AvailCount" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Nur.Accent.Fg}"/>
+              </Grid>
+              <StackPanel x:Name="PanelOptimizar"/>
+            </StackPanel>
+          </ScrollViewer>
           <ScrollViewer x:Name="PagePersonalizar" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><StackPanel x:Name="PanelPersonalizar" Margin="0,0,10,24"/></ScrollViewer>
           <ScrollViewer x:Name="PageMantenimiento" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><StackPanel x:Name="PanelMantenimiento" Margin="0,0,10,24"/></ScrollViewer>
 
@@ -1580,7 +1623,7 @@ $script:Xaml = @'
       </Grid>
 
       <!-- ============ ASISTENTE ============ -->
-      <Grid x:Name="Wizard" Grid.ColumnSpan="2" Margin="0,40,0,0">
+      <Grid x:Name="Wizard" Grid.ColumnSpan="2" Margin="0,56,0,0">
         <Grid MaxWidth="560" Margin="32,0">
 
           <StackPanel x:Name="WzRestore" VerticalAlignment="Center">
@@ -1598,20 +1641,52 @@ $script:Xaml = @'
             </StackPanel>
           </StackPanel>
 
-          <StackPanel x:Name="WzMode" VerticalAlignment="Center" Visibility="Collapsed">
+              <StackPanel x:Name="WzMode" VerticalAlignment="Center" Visibility="Collapsed">
             <TextBlock Text="¿Cómo querés optimizar?" Style="{DynamicResource Nur.PageTitle}"/>
-            <TextBlock x:Name="WzVersion" Style="{DynamicResource Nur.Subtitle}" Margin="0,2,0,22"/>
+            <TextBlock x:Name="WzVersion" Style="{DynamicResource Nur.Subtitle}" Margin="0,2,0,24"/>
+
+            <!-- Modo rápido -->
             <Button x:Name="WzQuick" Style="{DynamicResource Nur.CardButton}">
-              <StackPanel>
-                <TextBlock Text="Modo rápido" Style="{DynamicResource Nur.Name}" FontSize="16"/>
-                <TextBlock x:Name="WzQuickDesc" Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,4,0,0"/>
-              </StackPanel>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="56" Height="56" CornerRadius="16" VerticalAlignment="Top" Background="{DynamicResource Nur.Accent.Grad}">
+                  <TextBlock Text="&#xE945;" FontFamily="{DynamicResource Nur.Icons}" FontSize="26"
+                             Foreground="{DynamicResource Nur.Accent.Text}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="18,0,12,0" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Modo rápido" Style="{DynamicResource Nur.Name}" FontSize="17" VerticalAlignment="Center"/>
+                    <Border CornerRadius="6" Padding="8,2" Margin="10,0,0,0" Background="{DynamicResource Nur.Accent.Soft}" VerticalAlignment="Center">
+                      <TextBlock Text="Recomendado" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Nur.Accent.Fg}"/>
+                    </Border>
+                  </StackPanel>
+                  <TextBlock x:Name="WzQuickDesc" Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,6,0,0"/>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="&#xE76C;" FontFamily="{DynamicResource Nur.Icons}" FontSize="14"
+                           Foreground="{DynamicResource Nur.Text2}" VerticalAlignment="Center"/>
+              </Grid>
             </Button>
-            <Button x:Name="WzAdvanced" Style="{DynamicResource Nur.CardButton}" Margin="0,12,0,0">
-              <StackPanel>
-                <TextBlock Text="Modo avanzado" Style="{DynamicResource Nur.Name}" FontSize="16"/>
-                <TextBlock x:Name="WzAdvDesc" Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,4,0,0"/>
-              </StackPanel>
+
+            <!-- Modo avanzado -->
+            <Button x:Name="WzAdvanced" Style="{DynamicResource Nur.CardButton}" Margin="0,14,0,0">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="56" Height="56" CornerRadius="16" VerticalAlignment="Top"
+                        Background="{DynamicResource Nur.Bg.Input}" BorderBrush="{DynamicResource Nur.Border.Spec}" BorderThickness="1">
+                  <TextBlock Text="&#xE713;" FontFamily="{DynamicResource Nur.Icons}" FontSize="24"
+                             Foreground="{DynamicResource Nur.Accent.Fg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="18,0,12,0" VerticalAlignment="Center">
+                  <TextBlock Text="Modo avanzado" Style="{DynamicResource Nur.Name}" FontSize="17"/>
+                  <TextBlock x:Name="WzAdvDesc" Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,6,0,0"/>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="&#xE76C;" FontFamily="{DynamicResource Nur.Icons}" FontSize="14"
+                           Foreground="{DynamicResource Nur.Text2}" VerticalAlignment="Center"/>
+              </Grid>
             </Button>
           </StackPanel>
 
@@ -1682,19 +1757,42 @@ $script:Xaml = @'
       </Grid>
     </Grid>
 
-    <!-- Barra de título propia (arrastrable) -->
-    <Grid x:Name="TitleBar" VerticalAlignment="Top" Height="40" Background="Transparent" Panel.ZIndex="50">
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,10,0" VerticalAlignment="Top">
-        <Button x:Name="BtnTheme" Style="{DynamicResource Nur.Caption}" Content="&#xE706;" ToolTip="Cambiar tema claro/oscuro" Margin="0,0,2,0"/>
-        <Button x:Name="BtnMin" Style="{DynamicResource Nur.Caption}" Content="&#xE921;"/>
-        <Button x:Name="BtnClose" Style="{DynamicResource Nur.Caption.Close}" Content="&#xE8BB;" Margin="2,0,0,0"/>
+    <!-- Header: buscador a la izquierda; a la derecha 2 botones circulares + minimizar/cerrar -->
+    <!-- Header: buscador ocupando todo el espacio libre; a la derecha minimizar/cerrar -->
+    <Grid x:Name="TitleBar" VerticalAlignment="Top" Height="68" Background="Transparent" Panel.ZIndex="50">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="232"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+
+      <Grid x:Name="SearchHost" Grid.Column="1" Margin="32,16,20,0" HorizontalAlignment="Stretch" VerticalAlignment="Top"
+            Visibility="{Binding Visibility, ElementName=ContentArea}">
+        <Border x:Name="SearchBorder" Height="38" CornerRadius="10" Padding="14,0" HorizontalAlignment="Stretch"
+                Background="{DynamicResource Nur.Bg.Input}">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <TextBlock Text="&#xE721;" FontFamily="{DynamicResource Nur.Icons}" FontSize="13"
+                       Foreground="{DynamicResource Nur.Text2}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <Grid Grid.Column="1">
+              <TextBlock x:Name="SearchHint" Text="Buscar ajustes..." FontSize="13" Foreground="{DynamicResource Nur.Text2}"
+                         VerticalAlignment="Center" IsHitTestVisible="False"/>
+              <TextBox x:Name="SearchBox" Style="{DynamicResource Nur.PlainTextBox}"/>
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,15,12,0">
+        <!-- BtnLog queda oculto (no se ve ni ocupa lugar) porque UI.ps1 le engancha un evento; así no hay que tocar UI.ps1 -->
+        <Button x:Name="BtnLog" Style="{DynamicResource Nur.CircleButton}" Content="&#xE8FD;" Visibility="Collapsed"/>
+        <Button x:Name="BtnMin" Style="{DynamicResource Nur.Caption}" Height="34" Content="&#xE921;"/>
+        <Button x:Name="BtnClose" Style="{DynamicResource Nur.Caption.Close}" Height="34" Content="&#xE8BB;" Margin="2,0,0,0"/>
       </StackPanel>
     </Grid>
 
     <!-- Sheet de confirmación -->
     <Grid x:Name="NurSheetHost" Panel.ZIndex="100" Visibility="Collapsed" Focusable="True">
       <Border Background="{DynamicResource Nur.Scrim}"/>
-      <Border x:Name="NurSheetCard" Style="{DynamicResource Nur.Card}" Background="{DynamicResource Nur.Bg.Solid}"
+      <Border x:Name="NurSheetCard" Style="{DynamicResource Nur.Card}" Background="{DynamicResource Nur.Bg.Elevated}"
               Width="400" Padding="26,24,26,22" HorizontalAlignment="Center" VerticalAlignment="Center"
               RenderTransformOrigin="0.5,0.5">
         <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
@@ -1718,7 +1816,7 @@ $script:Xaml = @'
     </Grid>
 
     <!-- Toast -->
-    <Border x:Name="NurToastHost" Panel.ZIndex="90" Style="{DynamicResource Nur.Card}" Background="{DynamicResource Nur.Bg.Solid}"
+    <Border x:Name="NurToastHost" Panel.ZIndex="90" Style="{DynamicResource Nur.Card}" Background="{DynamicResource Nur.Bg.Elevated}"
             Padding="14,10" Margin="0,0,0,24" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Bottom" IsHitTestVisible="False">
       <Border.RenderTransform><TranslateTransform Y="12"/></Border.RenderTransform>
       <StackPanel Orientation="Horizontal">
@@ -1728,7 +1826,6 @@ $script:Xaml = @'
     </Border>
   </Grid>
 </Window>
-
 '@
 
 $script:XamlControls = @'
@@ -1738,16 +1835,89 @@ $script:XamlControls = @'
   <!-- ================= TOKENS ================= -->
   <FontFamily x:Key="Nur.Font">Segoe UI Variable Text, Segoe UI</FontFamily>
   <FontFamily x:Key="Nur.Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
-  <CornerRadius x:Key="Nur.Radius.Card">12</CornerRadius>
+  <CornerRadius x:Key="Nur.Radius.Card">16</CornerRadius>
   <CornerRadius x:Key="Nur.Radius.Control">8</CornerRadius>
   <CornerRadius x:Key="Nur.Radius.Pill">6</CornerRadius>
+
+  <!-- ================= ÍCONO DE LA APP (vectorial, sin archivos externos) =================
+       Rayo geométrico sobre contenedor redondeado con degradado esmeralda.
+       Se usa en el Sidebar (Image) y se rasteriza para Window.Icon en Theme.ps1. -->
+  <DrawingImage x:Key="Nur.AppIcon">
+    <DrawingImage.Drawing>
+      <DrawingGroup ClipGeometry="M0,0 L256,0 L256,256 L0,256 Z">
+        <!-- Contenedor lima -->
+        <GeometryDrawing>
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+              <GradientStop Color="#A3E635" Offset="0"/>
+              <GradientStop Color="#65A30D" Offset="1"/>
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+          <GeometryDrawing.Pen>
+            <Pen Thickness="4">
+              <Pen.Brush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                  <GradientStop Color="#99FFFFFF" Offset="0"/>
+                  <GradientStop Color="#1AFFFFFF" Offset="1"/>
+                </LinearGradientBrush>
+              </Pen.Brush>
+            </Pen>
+          </GeometryDrawing.Pen>
+          <GeometryDrawing.Geometry>
+            <RectangleGeometry Rect="10,10,236,236" RadiusX="58" RadiusY="58"/>
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <!-- Brillo superior -->
+        <GeometryDrawing>
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+              <GradientStop Color="#38FFFFFF" Offset="0"/>
+              <GradientStop Color="#00FFFFFF" Offset="1"/>
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+          <GeometryDrawing.Geometry>
+            <RectangleGeometry Rect="10,10,236,118" RadiusX="58" RadiusY="58"/>
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <!-- "N": barras laterales oscuras -->
+        <GeometryDrawing Brush="#0F1A03">
+          <GeometryDrawing.Geometry>
+            <GeometryGroup>
+              <RectangleGeometry Rect="44,64,24,128" RadiusX="6" RadiusY="6"/>
+              <RectangleGeometry Rect="116,64,24,128" RadiusX="6" RadiusY="6"/>
+            </GeometryGroup>
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <!-- "N": la diagonal ES el rayo -->
+        <GeometryDrawing Brush="#FFFFFF" Geometry="M44,64 L76,64 L98,106 L120,106 L140,192 L108,192 L86,150 L64,150 Z">
+          <GeometryDrawing.Pen>
+            <Pen Brush="#FFFFFF" Thickness="4" LineJoin="Round"/>
+          </GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <!-- "O": anillo -->
+        <GeometryDrawing>
+          <GeometryDrawing.Pen>
+            <Pen Brush="#0F1A03" Thickness="24"/>
+          </GeometryDrawing.Pen>
+          <GeometryDrawing.Geometry>
+            <EllipseGeometry Center="196,128" RadiusX="28" RadiusY="52"/>
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingImage.Drawing>
+  </DrawingImage>
 
   <!-- ================= TARJETA / FILA (alias GlassCard para UI.ps1) ================= -->
   <Style x:Key="Nur.Card" TargetType="Border">
     <Setter Property="Background" Value="{DynamicResource Nur.Bg.Card}"/>
-    <Setter Property="BorderBrush" Value="{DynamicResource Nur.Border}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Nur.Border.Spec}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="CornerRadius" Value="{StaticResource Nur.Radius.Card}"/>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="BorderBrush" Value="{DynamicResource Nur.Border.Spec.Hover}"/>
+      </Trigger>
+    </Style.Triggers>
   </Style>
   <Style x:Key="GlassCard" TargetType="Border" BasedOn="{StaticResource Nur.Card}"/>
 
@@ -1758,6 +1928,22 @@ $script:XamlControls = @'
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True">
         <Setter Property="Background" Value="{DynamicResource Nur.Bg.Hover}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Fila horizontal de tweak (ancho completo, alto adaptable) -->
+  <Style x:Key="Nur.TweakCard" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Nur.Bg.Card}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Nur.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="12"/>
+    <Setter Property="Padding" Value="18,14"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="BorderBrush" Value="{DynamicResource Nur.Border.Glow}"/>
+        <Setter Property="Background" Value="{DynamicResource Nur.Bg.Card.Hover}"/>
       </Trigger>
     </Style.Triggers>
   </Style>
@@ -1837,7 +2023,7 @@ $script:XamlControls = @'
     </Setter>
   </Style>
 
-  <!-- ================= BADGES DE RIESGO ================= -->
+  <!-- ================= BADGES DE RIESGO (bajo = cian, para no confundirse con el acento verde) ================= -->
   <Style x:Key="Nur.Badge" TargetType="Border">
     <Setter Property="Padding" Value="8,3"/>
     <Setter Property="CornerRadius" Value="{StaticResource Nur.Radius.Pill}"/>
@@ -1845,8 +2031,8 @@ $script:XamlControls = @'
     <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
   </Style>
   <Style x:Key="Nur.Badge.Low" TargetType="Border" BasedOn="{StaticResource Nur.Badge}">
-    <Setter Property="Background" Value="{DynamicResource Nur.Success.Soft}"/>
-    <Setter Property="TextElement.Foreground" Value="{DynamicResource Nur.Success.Text}"/>
+    <Setter Property="Background" Value="{DynamicResource Nur.Info.Soft}"/>
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Nur.Info.Text}"/>
   </Style>
   <Style x:Key="Nur.Badge.Medium" TargetType="Border" BasedOn="{StaticResource Nur.Badge}">
     <Setter Property="Background" Value="{DynamicResource Nur.Warning.Soft}"/>
@@ -1857,29 +2043,30 @@ $script:XamlControls = @'
     <Setter Property="TextElement.Foreground" Value="{DynamicResource Nur.Danger.Text}"/>
   </Style>
 
-  <!-- ================= SIDEBAR (pastilla de acento al seleccionar) ================= -->
+  <!-- ================= SIDEBAR (sin relleno: texto/icono verde + barra de 3px a la izquierda) ================= -->
   <Style x:Key="Nur.SidebarItem" TargetType="RadioButton">
-    <Setter Property="Foreground" Value="{DynamicResource Nur.Text}"/>
-    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{DynamicResource Nur.Text2}"/>
+    <Setter Property="FontSize" Value="14"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="RadioButton">
-          <Border x:Name="Bd" CornerRadius="8" Padding="10,7" Margin="0,1" Background="Transparent">
-            <StackPanel Orientation="Horizontal">
-              <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource Nur.Icons}" FontSize="15"
-                         Width="26" VerticalAlignment="Center"/>
+          <Grid Margin="0,2" Background="Transparent">
+            <Border x:Name="Bar" Width="3" Height="20" CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                    Background="{DynamicResource Nur.Accent}" Opacity="0"/>
+            <StackPanel Orientation="Horizontal" Margin="16,10,10,10">
+              <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource Nur.Icons}" FontSize="16" Width="30" VerticalAlignment="Center"/>
               <ContentPresenter VerticalAlignment="Center"/>
             </StackPanel>
-          </Border>
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nur.Bg.Hover}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Nur.Text}"/>
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nur.Accent}"/>
-              <Setter Property="Foreground" Value="{DynamicResource Nur.Accent.Text}"/>
+              <Setter TargetName="Bar" Property="Opacity" Value="1"/>
+              <Setter Property="Foreground" Value="{DynamicResource Nur.Accent.Fg}"/>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -1901,7 +2088,7 @@ $script:XamlControls = @'
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
           <ControlTemplate.Triggers>
@@ -1914,11 +2101,47 @@ $script:XamlControls = @'
     </Setter>
   </Style>
   <Style x:Key="GlassButton" TargetType="Button" BasedOn="{StaticResource Nur.Button}"/>
+
+  <!-- Primario: degradado esmeralda; en hover pasa al verde brillante #34D399 -->
   <Style x:Key="Nur.Button.Primary" TargetType="Button" BasedOn="{StaticResource Nur.Button}">
-    <Setter Property="Background" Value="{DynamicResource Nur.Accent}"/>
+    <Setter Property="Background" Value="{DynamicResource Nur.Accent.Grad}"/>
     <Setter Property="Foreground" Value="{DynamicResource Nur.Accent.Text}"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nur.Accent.Grad.Hover}"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.8"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- Botón píldora (hero) -->
+  <Style x:Key="Nur.Button.Pill" TargetType="Button" BasedOn="{StaticResource Nur.Button.Primary}">
+    <Setter Property="Padding" Value="24,10"/>
+    <Setter Property="FontSize" Value="13.5"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="20" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nur.Accent.Grad.Hover}"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.75"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
   <Style x:Key="Nur.Button.Danger" TargetType="Button" BasedOn="{StaticResource Nur.Button}">
     <Setter Property="Background" Value="{DynamicResource Nur.Danger}"/>
@@ -1929,15 +2152,15 @@ $script:XamlControls = @'
 
 
   <!-- Botón con forma de tarjeta (opciones grandes del asistente) -->
-  <Style x:Key="Nur.CardButton" TargetType="Button">
+  <!-- <Style x:Key="Nur.CardButton" TargetType="Button">
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Bd" Background="{DynamicResource Nur.Bg.Card}" BorderBrush="{DynamicResource Nur.Border}"
-                  BorderThickness="1" CornerRadius="12" Padding="20,16">
+          <Border x:Name="Bd" Background="{DynamicResource Nur.Bg.Card}" BorderBrush="{DynamicResource Nur.Border.Spec}"
+                  BorderThickness="1" CornerRadius="16" Padding="20,16">
             <ContentPresenter HorizontalAlignment="Stretch"/>
           </Border>
           <ControlTemplate.Triggers>
@@ -1948,9 +2171,120 @@ $script:XamlControls = @'
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+  </Style> -->
+
+    <!-- Botón con forma de tarjeta (opciones grandes del asistente) -->
+  <Style x:Key="Nur.CardButton" TargetType="Button">
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd" Background="{DynamicResource Nur.Bg.Card}" BorderBrush="{DynamicResource Nur.Border.Spec}"
+                  BorderThickness="1" CornerRadius="18" Padding="20,18">
+            <ContentPresenter HorizontalAlignment="Stretch"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Nur.Accent}"/>
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nur.Bg.Card.Hover}"/>
+              <Setter TargetName="Bd" Property="Effect">
+                <Setter.Value>
+                  <DropShadowEffect Color="#84CC16" BlurRadius="24" ShadowDepth="0" Opacity="0.28"/>
+                </Setter.Value>
+              </Setter>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.85"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
 
-  <!-- Botones de ventana (minimizar / cerrar) -->
+  <!-- Botón translúcido sobre tarjetas con degradado (hero derecho) -->
+  <Style x:Key="Nur.Button.Glass" TargetType="Button">
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+    <Setter Property="FontSize" Value="13.5"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Padding" Value="16,11"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd" Background="{DynamicResource Nur.Hero.Btn}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nur.Hero.Btn.Hover}"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.8"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Caja inferior del sidebar (punto de restauración): texto a la izquierda, "+" a la derecha -->
+  <Style x:Key="Nur.RestoreCard" TargetType="Button">
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd" Background="{DynamicResource Nur.Bg.Card}" BorderBrush="{DynamicResource Nur.Border}"
+                  BorderThickness="1" CornerRadius="14" Padding="14,12">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock Text="{TemplateBinding Content}" TextWrapping="Wrap" FontSize="12.5" FontWeight="SemiBold" LineHeight="17"
+                         Foreground="{DynamicResource Nur.Text}" VerticalAlignment="Center"/>
+              <Border Grid.Column="1" Width="30" Height="30" CornerRadius="9" Margin="10,0,0,0" Background="{DynamicResource Nur.Bg.Input}" VerticalAlignment="Center">
+                <TextBlock Text="&#xE710;" FontFamily="{StaticResource Nur.Icons}" FontSize="13" Foreground="{DynamicResource Nur.Accent.Fg}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Nur.Border.Glow}"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.8"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Botón circular de acción rápida (header) -->
+  <Style x:Key="Nur.CircleButton" TargetType="Button">
+    <Setter Property="Width" Value="36"/>
+    <Setter Property="Height" Value="36"/>
+    <Setter Property="Foreground" Value="{DynamicResource Nur.Text2}"/>
+    <Setter Property="FontFamily" Value="{StaticResource Nur.Icons}"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd" CornerRadius="18" Background="{DynamicResource Nur.Bg.Input}" BorderBrush="{DynamicResource Nur.Border.Spec}" BorderThickness="1">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nur.Bg.Card.Hover}"/>
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Nur.Border.Spec.Hover}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Nur.Accent.Fg}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.75"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Botones de ventana (minimizar / maximizar / cerrar) -->
   <Style x:Key="Nur.Caption" TargetType="Button">
     <Setter Property="Width" Value="40"/>
     <Setter Property="Height" Value="28"/>
@@ -1976,6 +2310,102 @@ $script:XamlControls = @'
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#FF3B30"/></Trigger>
     </Style.Triggers>
+  </Style>
+
+
+  <!-- ================= SCROLLBAR estilo macOS (implícito: afecta a todos los ScrollViewer/TextBox) ================= -->
+  <Style x:Key="Nur.ScrollThumb" TargetType="Thumb">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb"><Border Background="Transparent"/></ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Nur.RepeatNone" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ScrollBar">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Width" Value="12"/>
+    <Setter Property="MinWidth" Value="12"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Grid x:Name="Root" Background="Transparent" SnapsToDevicePixels="True">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource Nur.RepeatNone}"/>
+              </Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource Nur.RepeatNone}"/>
+              </Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb Style="{StaticResource Nur.ScrollThumb}">
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Grid Background="Transparent">
+                        <Border x:Name="Pill" Width="6" CornerRadius="3" HorizontalAlignment="Center"
+                                Background="{DynamicResource Nur.Scroll.Thumb}" Opacity="0.55">
+                          <Border.RenderTransformOrigin>0.5,0.5</Border.RenderTransformOrigin>
+                          <Border.RenderTransform><ScaleTransform x:Name="Sc" ScaleX="1" ScaleY="1"/></Border.RenderTransform>
+                        </Border>
+                      </Grid>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Sc" Storyboard.TargetProperty="ScaleX" To="1.5" Duration="0:0:0.15"/>
+                            <DoubleAnimation Storyboard.TargetName="Pill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15"/>
+                          </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                          <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Sc" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2"/>
+                            <DoubleAnimation Storyboard.TargetName="Pill" Storyboard.TargetProperty="Opacity" To="0.55" Duration="0:0:0.2"/>
+                          </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                          <Setter TargetName="Pill" Property="Background" Value="{DynamicResource Nur.Scroll.Thumb.Hover}"/>
+                          <Setter TargetName="Pill" Property="Opacity" Value="1"/>
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+              <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+              <Setter Property="Width" Value="Auto"/>
+              <Setter Property="MinWidth" Value="0"/>
+              <Setter Property="Height" Value="12"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ScrollViewer">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollViewer">
+          <Grid Background="Transparent">
+            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" CanContentScroll="{TemplateBinding CanContentScroll}"
+                                    Margin="{TemplateBinding Padding}"/>
+            <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Orientation="Vertical"
+                       Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
+                       ViewportSize="{TemplateBinding ViewportHeight}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+            <ScrollBar x:Name="PART_HorizontalScrollBar" VerticalAlignment="Bottom" Orientation="Horizontal"
+                       Value="{TemplateBinding HorizontalOffset}" Maximum="{TemplateBinding ScrollableWidth}"
+                       ViewportSize="{TemplateBinding ViewportWidth}" Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
 
   <!-- ================= INPUTS ================= -->
@@ -2004,66 +2434,76 @@ $script:XamlControls = @'
     </Setter>
   </Style>
 </ResourceDictionary>
-
-'@
-
-$script:XamlLight = @'
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- Fondos: con acrílico activo son semitransparentes; Nur.Bg.Solid es el respaldo opaco -->
-  <SolidColorBrush x:Key="Nur.Bg.Window"    Color="#D9F5F5F7"/>
-  <SolidColorBrush x:Key="Nur.Bg.Solid"     Color="#F5F5F7"/>
-  <SolidColorBrush x:Key="Nur.Bg.Sidebar"   Color="#99E6E6EA"/>
-  <SolidColorBrush x:Key="Nur.Bg.Card"      Color="#E6FFFFFF"/>
-  <SolidColorBrush x:Key="Nur.Bg.Hover"     Color="#0F000000"/>
-  <SolidColorBrush x:Key="Nur.Bg.Input"     Color="#12000000"/>
-  <SolidColorBrush x:Key="Nur.Border"       Color="#17000000"/>
-  <SolidColorBrush x:Key="Nur.Text"         Color="#1D1D1F"/>
-  <SolidColorBrush x:Key="Nur.Text2"        Color="#6E6E73"/>
-  <SolidColorBrush x:Key="Nur.Accent"       Color="#007AFF"/>
-  <SolidColorBrush x:Key="Nur.Accent.Text"  Color="#FFFFFF"/>
-  <SolidColorBrush x:Key="Nur.Toggle.Off"   Color="#E3E3E6"/>
-  <SolidColorBrush x:Key="Nur.Success"      Color="#34C759"/>
-  <SolidColorBrush x:Key="Nur.Success.Text" Color="#248A3D"/>
-  <SolidColorBrush x:Key="Nur.Success.Soft" Color="#1F34C759"/>
-  <SolidColorBrush x:Key="Nur.Warning"      Color="#FF9500"/>
-  <SolidColorBrush x:Key="Nur.Warning.Text" Color="#B25000"/>
-  <SolidColorBrush x:Key="Nur.Warning.Soft" Color="#26FF9500"/>
-  <SolidColorBrush x:Key="Nur.Danger"       Color="#FF3B30"/>
-  <SolidColorBrush x:Key="Nur.Danger.Text"  Color="#D70015"/>
-  <SolidColorBrush x:Key="Nur.Danger.Soft"  Color="#1FFF3B30"/>
-  <SolidColorBrush x:Key="Nur.Scrim"        Color="#59000000"/>
-</ResourceDictionary>
-
 '@
 
 $script:XamlDark = @'
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <SolidColorBrush x:Key="Nur.Bg.Window"    Color="#CC1C1C1E"/>
-  <SolidColorBrush x:Key="Nur.Bg.Solid"     Color="#1C1C1E"/>
-  <SolidColorBrush x:Key="Nur.Bg.Sidebar"   Color="#8C2A2A2D"/>
-  <SolidColorBrush x:Key="Nur.Bg.Card"      Color="#B32C2C2E"/>
-  <SolidColorBrush x:Key="Nur.Bg.Hover"     Color="#14FFFFFF"/>
-  <SolidColorBrush x:Key="Nur.Bg.Input"     Color="#1FFFFFFF"/>
-  <SolidColorBrush x:Key="Nur.Border"       Color="#1FFFFFFF"/>
-  <SolidColorBrush x:Key="Nur.Text"         Color="#F5F5F7"/>
-  <SolidColorBrush x:Key="Nur.Text2"        Color="#A1A1A6"/>
-  <SolidColorBrush x:Key="Nur.Accent"       Color="#0A84FF"/>
-  <SolidColorBrush x:Key="Nur.Accent.Text"  Color="#FFFFFF"/>
-  <SolidColorBrush x:Key="Nur.Toggle.Off"   Color="#48484A"/>
-  <SolidColorBrush x:Key="Nur.Success"      Color="#30D158"/>
-  <SolidColorBrush x:Key="Nur.Success.Text" Color="#30D158"/>
-  <SolidColorBrush x:Key="Nur.Success.Soft" Color="#2630D158"/>
-  <SolidColorBrush x:Key="Nur.Warning"      Color="#FF9F0A"/>
-  <SolidColorBrush x:Key="Nur.Warning.Text" Color="#FF9F0A"/>
-  <SolidColorBrush x:Key="Nur.Warning.Soft" Color="#26FF9F0A"/>
-  <SolidColorBrush x:Key="Nur.Danger"       Color="#FF453A"/>
-  <SolidColorBrush x:Key="Nur.Danger.Text"  Color="#FF6961"/>
-  <SolidColorBrush x:Key="Nur.Danger.Soft"  Color="#26FF453A"/>
-  <SolidColorBrush x:Key="Nur.Scrim"        Color="#80000000"/>
-</ResourceDictionary>
+  <SolidColorBrush x:Key="Nur.Bg.Window" Color="#CC131416"/>
+  <SolidColorBrush x:Key="Nur.Bg.Solid" Color="#131416"/>
+  <SolidColorBrush x:Key="Nur.Bg.Sidebar" Color="#131416"/>
+  <SolidColorBrush x:Key="Nur.Bg.Card" Color="#B31C1E22"/>
+  <SolidColorBrush x:Key="Nur.Bg.Card.Hover" Color="#CC22252A"/>
+  <SolidColorBrush x:Key="Nur.Bg.Elevated" Color="#F2202328"/>
+  <SolidColorBrush x:Key="Nur.Bg.Hover" Color="#0FFFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Bg.Input" Color="#8C25272C"/>
+  <SolidColorBrush x:Key="Nur.Border" Color="#14FFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Border.Spec" Color="#14FFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Border.Spec.Hover" Color="#26FFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Border.Glow" Color="#5584CC16"/>
+  <SolidColorBrush x:Key="Nur.Text" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Text2" Color="#8A8D93"/>
 
+  <!-- Acento: verde lima -->
+  <SolidColorBrush x:Key="Nur.Accent" Color="#84CC16"/>
+  <SolidColorBrush x:Key="Nur.Accent.Fg" Color="#84CC16"/>
+  <SolidColorBrush x:Key="Nur.Accent.Bright" Color="#A3E635"/>
+  <SolidColorBrush x:Key="Nur.Accent.Text" Color="#0F1A03"/>
+  <SolidColorBrush x:Key="Nur.Accent.Soft" Color="#2684CC16"/>
+
+  <SolidColorBrush x:Key="Nur.Toggle.Off" Color="#3A3D44"/>
+  <SolidColorBrush x:Key="Nur.Success" Color="#A3E635"/>
+  <SolidColorBrush x:Key="Nur.Success.Text" Color="#A3E635"/>
+  <SolidColorBrush x:Key="Nur.Success.Soft" Color="#22A3E635"/>
+
+  <!-- Info (cian): badge de "Riesgo bajo", distinto del acento -->
+  <SolidColorBrush x:Key="Nur.Info" Color="#38BDF8"/>
+  <SolidColorBrush x:Key="Nur.Info.Text" Color="#38BDF8"/>
+  <SolidColorBrush x:Key="Nur.Info.Soft" Color="#2238BDF8"/>
+
+  <SolidColorBrush x:Key="Nur.Warning" Color="#FBBF24"/>
+  <SolidColorBrush x:Key="Nur.Warning.Text" Color="#FBBF24"/>
+  <SolidColorBrush x:Key="Nur.Warning.Soft" Color="#22FBBF24"/>
+  <SolidColorBrush x:Key="Nur.Danger" Color="#EF4444"/>
+  <SolidColorBrush x:Key="Nur.Danger.Text" Color="#F87171"/>
+  <SolidColorBrush x:Key="Nur.Danger.Soft" Color="#26EF4444"/>
+  <SolidColorBrush x:Key="Nur.Scrim" Color="#99000000"/>
+  <SolidColorBrush x:Key="Nur.Scroll.Thumb" Color="#2EFFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Scroll.Thumb.Hover" Color="#5CFFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Hero.Border" Color="#14FFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Hero.Chip" Color="#26FFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Hero.Btn" Color="#33FFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Hero.Btn.Hover" Color="#4DFFFFFF"/>
+
+  <LinearGradientBrush x:Key="Nur.Accent.Grad" StartPoint="0,0" EndPoint="1,0">
+    <GradientStop Color="#84CC16" Offset="0"/>
+    <GradientStop Color="#65A30D" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Nur.Accent.Grad.Hover" StartPoint="0,0" EndPoint="1,0">
+    <GradientStop Color="#A3E635" Offset="0"/>
+    <GradientStop Color="#84CC16" Offset="1"/>
+  </LinearGradientBrush>
+
+  <RadialGradientBrush x:Key="Nur.Hero.Left" Center="0.15,0.1" GradientOrigin="0.15,0.1" RadiusX="1.15" RadiusY="1.4">
+    <GradientStop Color="#365314" Offset="0"/>
+    <GradientStop Color="#131416" Offset="1"/>
+  </RadialGradientBrush>
+  <LinearGradientBrush x:Key="Nur.Hero.Right" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#4D7C0F" Offset="0"/>
+    <GradientStop Color="#3F6212" Offset="0.55"/>
+    <GradientStop Color="#141A0B" Offset="1"/>
+  </LinearGradientBrush>
+</ResourceDictionary>
 '@
 
 # ---------- Core: lógica de tweaks con snapshot + undo ----------
@@ -3011,7 +3451,7 @@ function Disable-GameBarIntegration {
 
 
 # ---------- Theme: sistema de diseño (estilo macOS), tema claro/oscuro, confirmación (sheet) y toasts ----------
-# Se concatena entre Core.ps1 y UI.ps1. Necesita $script:XamlControls / $script:XamlLight / $script:XamlDark (los define Build.ps1).
+# Se concatena entre Core.ps1 y UI.ps1. Necesita $script:XamlControls / $script:XamlDark (los define Build.ps1).
 
 $script:NurWindow      = $null
 $script:NurPalettes    = @{}
@@ -3019,7 +3459,6 @@ $script:NurIsDark      = $true
 $script:NurSheetFrame  = $null
 $script:NurSheetResult = $false
 $script:NurToastTimer  = $null
-$script:ThemePrefFile  = Join-Path $script:AppDir 'theme.txt'     # solo guarda "Light" o "Dark"; el backup no se toca
 
 $script:NurRisk = @{
     Bajo  = @{ Style = 'Nur.Badge.Low';    Icon = 0xE73E; Text = 'Riesgo bajo'  }
@@ -3033,61 +3472,117 @@ $script:NurToastKinds = @{
     Restart = @{ Icon = 0xE72C; Brush = 'Nur.Warning' }
 }
 
+# ---------- DWM: material nativo de Windows 11 (SystemBackdrop). Se define aquí (antes que UI.ps1), que ya no lo redefine ----------
+# Backdrop: 2 = Mica (DWMSBT_MAINWINDOW), 3 = Acrylic (DWMSBT_TRANSIENTWINDOW). Si el SO no lo soporta (Windows 10 / Win11 < 22621) devuelve $false.
+if (-not ('NurGlass' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class NurGlass {
+    [StructLayout(LayoutKind.Sequential)]
+    struct MARGINS { public int L, R, T, B; }
+    [DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+    [DllImport("dwmapi.dll")]
+    static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS m);
+    public static int Backdrop = 3;
+    public static bool Supported = false;
+    public static bool SetBackdrop(IntPtr hwnd, int type) {
+        try { int v = type; Supported = (DwmSetWindowAttribute(hwnd, 38, ref v, 4) == 0); }
+        catch { Supported = false; }
+        return Supported;
+    }
+    public static void SetDark(IntPtr hwnd, bool isDark) {
+        try {
+            int d = isDark ? 1 : 0;
+            if (DwmSetWindowAttribute(hwnd, 20, ref d, 4) != 0) DwmSetWindowAttribute(hwnd, 19, ref d, 4);
+        } catch { }
+        SetBackdrop(hwnd, Backdrop);
+    }
+    public static bool Enable(IntPtr hwnd, bool isDark) {
+        try {
+            int round = 2; DwmSetWindowAttribute(hwnd, 33, ref round, 4);          // esquinas redondeadas
+            MARGINS m = new MARGINS(); m.L = -1; m.R = -1; m.T = -1; m.B = -1;
+            DwmExtendFrameIntoClientArea(hwnd, ref m);                              // el cristal llega a todo el cliente
+        } catch { }
+        SetDark(hwnd, isDark);
+        return Supported;
+    }
+}
+'@
+}
+
 # ---------- Helpers de estilo ----------
 function Set-NurStyle {
     param($Element, [string]$Key)
     $Element.SetResourceReference([Windows.FrameworkElement]::StyleProperty, $Key)
 }
 
-# ---------- Temas ----------
-function Get-NurSystemTheme {
+# ---------- Ícono de la ventana (barra de tareas) a partir del DrawingImage 'Nur.AppIcon' de Controls.xaml ----------
+# Window.Icon no siempre acepta un DrawingImage: se rasteriza a un bitmap congelado de 256x256.
+function Set-NurWindowIcon {
+    param([Parameter(Mandatory)]$Window)
     try {
-        $v = Get-ItemPropertyValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop
-        if ($v -eq 0) { 'Dark' } else { 'Light' }
-    } catch { 'Dark' }
+        $src = $Window.TryFindResource('Nur.AppIcon')
+        if (-not $src) { return }
+        $S  = 256
+        $dv = New-Object Windows.Media.DrawingVisual
+        $dc = $dv.RenderOpen()
+        $dc.DrawImage($src, [Windows.Rect]::new(0, 0, $S, $S))
+        $dc.Close()
+        $bmp = New-Object Windows.Media.Imaging.RenderTargetBitmap($S, $S, 96, 96, [Windows.Media.PixelFormats]::Pbgra32)
+        $bmp.Render($dv)
+        $bmp.Freeze()
+        $Window.Icon = $bmp
+    } catch { }
 }
 
+# ---------- Tema (solo oscuro) + material DWM ----------
+# La app es solo oscura: Theme.Light.xaml sigue embebido por Build.ps1 pero no se carga.
 function Set-NurTheme {
-    param(
-        [ValidateSet('Light', 'Dark', 'System')][string]$Mode = 'System',
-        [switch]$Save
-    )
-    $eff = if ($Mode -eq 'System') { Get-NurSystemTheme } else { $Mode }
-    $md = $script:NurWindow.Resources.MergedDictionaries
-    foreach ($p in $script:NurPalettes.Values) { [void]$md.Remove($p) }
-    [void]$md.Add($script:NurPalettes[$eff])
-    $script:NurIsDark = ($eff -eq 'Dark')
-    if ($Save) { try { Set-Content -Path $script:ThemePrefFile -Value $eff -Encoding ASCII } catch { } }
-
-    # Si la ventana ya existe en pantalla, actualizar también la barra de título y el acrílico
+    param([string]$Mode = 'Dark', [switch]$Save)    # parámetros aceptados por compatibilidad; siempre oscuro
+    $script:NurIsDark = $true
     try {
         $h = (New-Object System.Windows.Interop.WindowInteropHelper($script:NurWindow)).Handle
-        if ($h -ne [IntPtr]::Zero -and ('NurGlass' -as [type])) { [NurGlass]::SetDark($h, $script:NurIsDark) }
+        if ($h -ne [IntPtr]::Zero -and ('NurGlass' -as [type])) {
+            [NurGlass]::SetDark($h, $true)      # DWMWA_USE_IMMERSIVE_DARK_MODE = 1 + SYSTEMBACKDROP_TYPE
+            Update-NurTint
+        }
     } catch { }
+}
+
+# Tinte de la ventana: translúcido si el material DWM está activo, opaco si no (fallback Windows 10)
+function Update-NurTint {
+    $t = $script:NurWindow.FindName('Tint')
+    if (-not $t) { return }
+    $key = if ([NurGlass]::Supported) { 'Nur.Bg.Window' } else { 'Nur.Bg.Solid' }
+    $t.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, $key)
+}
+
+# 'Acrylic' (SYSTEMBACKDROP_TYPE = 3, difumina el escritorio) o 'Mica' (= 2)
+function Set-NurBackdrop {
+    param([ValidateSet('Acrylic', 'Mica')][string]$Type = 'Acrylic')
+    [NurGlass]::Backdrop = if ($Type -eq 'Mica') { 2 } else { 3 }
+    $h = (New-Object System.Windows.Interop.WindowInteropHelper($script:NurWindow)).Handle
+    if ($h -eq [IntPtr]::Zero) { return }
+    [void][NurGlass]::SetBackdrop($h, [NurGlass]::Backdrop)
+    Update-NurTint
 }
 
 function Initialize-NurTheme {
     param([Parameter(Mandatory)][System.Windows.Window]$Window)
     $script:NurWindow = $Window
-    $script:NurPalettes = @{
-        Light = [Windows.Markup.XamlReader]::Parse($script:XamlLight)
-        Dark  = [Windows.Markup.XamlReader]::Parse($script:XamlDark)
-    }
+    $script:NurIsDark = $true
+    $Window.Background = [Windows.Media.Brushes]::Transparent      # el cristal lo pone DWM; el tinte lo pone Nur.Bg.Window
+
+    $dark = [Windows.Markup.XamlReader]::Parse($script:XamlDark)
+    $script:NurPalettes = @{ Dark = $dark }
     [void]$Window.Resources.MergedDictionaries.Add([Windows.Markup.XamlReader]::Parse($script:XamlControls))
+    [void]$Window.Resources.MergedDictionaries.Add($dark)
 
-    $mode = 'System'
-    try {
-        if (Test-Path $script:ThemePrefFile) {
-            $m = (Get-Content $script:ThemePrefFile -Raw).Trim()
-            if ($m -in 'Light', 'Dark') { $mode = $m }
-        }
-    } catch { }
-    Set-NurTheme -Mode $mode
-
-    $btn = $Window.FindName('BtnTheme')
-    if ($btn) {
-        $btn.Add_Click({ Set-NurTheme -Mode $(if ($script:NurIsDark) { 'Light' } else { 'Dark' }) -Save })
-    }
+    # Ícono de la app: ahora y de nuevo en SourceInitialized (pisa el ícono que UI.ps1 asigna justo después de esta función)
+    Set-NurWindowIcon $Window
+    $Window.Add_SourceInitialized({ Set-NurWindowIcon $script:NurWindow })
 
     # Sheet: los handlers se enganchan una sola vez
     $Window.FindName('NurSheetCancel').Add_Click({  Close-NurSheet $false })
@@ -3199,7 +3694,6 @@ function New-NurRiskBadge {
     $b.Child = $sp
     return $b
 }
-
 
 # ---------- UI: layout tipo Winhance con estilo glassmorphism ----------
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
@@ -3355,8 +3849,11 @@ function Show-Page([string]$Name) {
     $script:PageTitle.Text = $script:PageInfo[$Name][0]
     $script:PageSub.Text   = $script:PageInfo[$Name][1]
     $script:SearchBorder.Visibility = if ($Name -in 'Registro', 'Comandos') { 'Collapsed' } else { 'Visible' }
+    $ph = $script:window.FindName('PageHeader')
+    if ($ph) { $ph.Visibility = if ($Name -eq 'Optimizar') { 'Collapsed' } else { 'Visible' } }
 }
 
+# ---------- Filas horizontales de tweaks (lista vertical de ancho completo) ----------
 function New-TweakRow($Tweak, [bool]$ShowSeparator) {
     $grid = New-Object Windows.Controls.Grid
     foreach ($w in @([Windows.GridLength]::new(1, [Windows.GridUnitType]::Star), [Windows.GridLength]::Auto, [Windows.GridLength]::Auto)) {
@@ -3365,24 +3862,28 @@ function New-TweakRow($Tweak, [bool]$ShowSeparator) {
         [void]$grid.ColumnDefinitions.Add($c)
     }
 
+    # Izquierda: título + descripción completa (sin recortar)
     $left = New-Object Windows.Controls.StackPanel
     $left.VerticalAlignment = 'Center'
     $name = New-Object Windows.Controls.TextBlock
     $name.Text = $Tweak.Name
     Set-NurStyle $name 'Nur.Name'
+    $name.FontSize = 15
+    $name.TextWrapping = 'Wrap'
     $desc = New-Object Windows.Controls.TextBlock
     $desc.Text = $Tweak.Description
     Set-NurStyle $desc 'Nur.Desc'
-    $desc.Margin = [Windows.Thickness]::new(0, 3, 0, 0)
+    $desc.TextWrapping = 'Wrap'
+    $desc.Margin = [Windows.Thickness]::new(0, 4, 0, 0)
     [void]$left.Children.Add($name)
     [void]$left.Children.Add($desc)
     [void]$grid.Children.Add($left)
 
-    # Badge de riesgo (ícono + texto + color), en su propia columna junto al interruptor
+    # Derecha: badge de riesgo + interruptor / botón
     $badge = New-NurRiskBadge $Tweak.Risk
     if ($badge) {
         $badge.VerticalAlignment = 'Center'
-        $badge.Margin = [Windows.Thickness]::new(16, 0, 0, 0)
+        $badge.Margin = [Windows.Thickness]::new(20, 0, 16, 0)
         [Windows.Controls.Grid]::SetColumn($badge, 1)
         [void]$grid.Children.Add($badge)
     }
@@ -3394,7 +3895,6 @@ function New-TweakRow($Tweak, [bool]$ShowSeparator) {
         $sw.Content = 'Ejecutar'
         $sw.MinWidth = 100
         $sw.VerticalAlignment = 'Center'
-        $sw.Margin = [Windows.Thickness]::new(20, 0, 0, 0)
         $sw.Tag = $Tweak
         $sw.Add_Click({
             param($sender, $e)
@@ -3418,7 +3918,6 @@ function New-TweakRow($Tweak, [bool]$ShowSeparator) {
         $sw = New-Object Windows.Controls.Primitives.ToggleButton
         Set-NurStyle $sw 'Switch'
         $sw.VerticalAlignment = 'Center'
-        $sw.Margin = [Windows.Thickness]::new(20, 0, 0, 0)
         $sw.Tag = $Tweak
         $sw.IsChecked = [bool](Test-TweakApplied $Tweak)   # antes de enganchar el evento Click
 
@@ -3450,9 +3949,7 @@ function New-TweakRow($Tweak, [bool]$ShowSeparator) {
     [void]$grid.Children.Add($sw)
 
     $row = New-Object Windows.Controls.Border
-    Set-NurStyle $row 'Nur.Row'
-    $row.Padding = [Windows.Thickness]::new(18, 14, 18, 14)
-    if ($ShowSeparator) { $row.BorderThickness = [Windows.Thickness]::new(0, 0, 0, 1) }   # el color sale del tema
+    Set-NurStyle $row 'Nur.TweakCard'
     $row.Child = $grid
     $row.Tag = $sw
     # Toda la fila es clicable para los interruptores (las acciones piden clic explícito en el botón)
@@ -3467,28 +3964,26 @@ function New-TweakRow($Tweak, [bool]$ShowSeparator) {
     return $row
 }
 
-# ---------- Construir las páginas desde tweaks.json ----------
+# ---------- Construir las páginas desde tweaks.json (lista vertical por grupo) ----------
 foreach ($group in ($script:Tweaks | Group-Object Category)) {
     $pageKey = if ($script:CategoryPage.ContainsKey($group.Name)) { $script:CategoryPage[$group.Name] } else { 'Optimizar' }
 
     $section = New-Object Windows.Controls.StackPanel
-    $section.Margin = [Windows.Thickness]::new(0, 0, 0, 20)
+    $section.Margin = [Windows.Thickness]::new(0, 0, 0, 14)
 
     $title = New-Object Windows.Controls.TextBlock
     $title.Text = $group.Name
     Set-NurStyle $title 'Nur.GroupTitle'
-    $title.Margin = [Windows.Thickness]::new(16, 0, 0, 8)
+    $title.Margin = [Windows.Thickness]::new(2, 0, 0, 10)
 
-    $card = New-Object Windows.Controls.Border
-    $card.Style = $script:window.FindResource('GlassCard')
-    $stack = New-Object Windows.Controls.StackPanel
-    $card.Child = $stack
+    $list = New-Object Windows.Controls.StackPanel
 
     $items = @($group.Group)
     $rows = New-Object System.Collections.ArrayList
     for ($i = 0; $i -lt $items.Count; $i++) {
-        $row = New-TweakRow $items[$i] ($i -lt $items.Count - 1)
-        [void]$stack.Children.Add($row)
+        $row = New-TweakRow $items[$i] $false
+        $row.Margin = [Windows.Thickness]::new(0, 0, 0, 10)
+        [void]$list.Children.Add($row)
         [void]$rows.Add(@{
             Element = $row
             Text    = ("$($items[$i].Name) $($items[$i].Description) $($group.Name)").ToLower()
@@ -3496,7 +3991,7 @@ foreach ($group in ($script:Tweaks | Group-Object Category)) {
     }
 
     [void]$section.Children.Add($title)
-    [void]$section.Children.Add($card)
+    [void]$section.Children.Add($list)
     [void]$script:Panels[$pageKey].Children.Add($section)
     [void]$script:Sections.Add(@{ Element = $section; Rows = $rows; Page = $pageKey })
 }
@@ -3919,8 +4414,7 @@ if ($btnActivar) {
     $btnActivar.Add_Click({
         param($sender, $e)
         if ($script:CommandsTab.Confirmar) {
-            $ans = [Windows.MessageBox]::Show($script:CommandsTab.Confirmar, 'NurOptimizador', 'YesNo', 'Question')
-            if ($ans -ne 'Yes') { return }
+            if (-not (Show-NurConfirm -Title 'NurOptimizador' -Message $script:CommandsTab.Confirmar -ConfirmText 'Continuar')) { return }
         }
         $sender.IsEnabled = $false
         $sender.Content = 'Activando...'
@@ -3940,7 +4434,7 @@ function Show-Commands {
     if ($cmds.Count -eq 0) {
         $empty = New-Object Windows.Controls.TextBlock
         $empty.Text = 'No hay comandos todavía. Agregalos en la ZONA EDITABLE de src/Core.ps1.'
-        $empty.Foreground = Get-Brush '#B3FFFFFF'
+        $empty.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Nur.Text2')
         $empty.TextWrapping = 'Wrap'
         $empty.Margin = [Windows.Thickness]::new(6, 0, 0, 0)
         [void]$panel.Children.Add($empty)
@@ -4041,6 +4535,37 @@ Set-AppText 'SideVersion' "v$($script:AppVersion)"
 Set-AppText 'WzVersion'   "v$($script:AppVersion)"
 Write-Log "NurOptimizador v$($script:AppVersion)"
 
+# ---------- Hero (perfil recomendado), botones del header y maximizar ----------
+function Update-Hero {
+    $tog = @($script:Controls.Values | Where-Object { $_ -is [Windows.Controls.Primitives.ToggleButton] })
+    $script:HeroOn    = @($tog | Where-Object { [bool]$_.IsChecked }).Count
+    $script:HeroTotal = $tog.Count
+    Set-AppText 'HeroActive' "$($script:HeroOn) / $($script:HeroTotal)"
+}
+
+function Invoke-HeroApply {
+    $script:window.FindName('Sidebar').Visibility = 'Collapsed'
+    $script:window.FindName('ContentArea').Visibility = 'Collapsed'
+    $script:Wizard.Visibility = 'Visible'
+    Show-WizardPage 'Mode'
+    Start-QuickMode
+}
+
+Set-AppText 'HeroQuick'  "$quickCount ajustes"
+Set-AppText 'HeroSystem' "Build $([Environment]::OSVersion.Version.Build)"
+foreach ($c in @($script:Controls.Values)) {
+    if ($c -is [Windows.Controls.Primitives.ToggleButton]) {
+        $c.Add_Checked({ Update-Hero })
+        $c.Add_Unchecked({ Update-Hero })
+    }
+}
+Update-Hero
+$avail = 0
+foreach ($sec in $script:Sections) { if ($sec.Page -eq 'Optimizar') { $avail += $sec.Rows.Count } }
+Set-AppText 'AvailCount' "$avail ajustes"
+
+$script:window.FindName('HeroApply').Add_Click({ Invoke-HeroApply })
+$script:window.FindName('BtnLog').Add_Click({ $script:Nav['Registro'].IsChecked = $true })
 $script:UiReady = $true
 Show-Page 'Optimizar'
 Write-Log 'Listo. Cada interruptor aplica o revierte el ajuste al instante.'
