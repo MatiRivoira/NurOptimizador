@@ -1,0 +1,308 @@
+--- UI.orig.ps1	2026-11-29 11:00:01.492114583 +0000
++++ UI.new.ps1	2026-11-29 11:00:01.510331345 +0000
+@@ -13,9 +13,15 @@
+     static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+     [DllImport("dwmapi.dll")]
+     static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS m);
+-    public static bool Enable(IntPtr hwnd) {
++    public static void SetDark(IntPtr hwnd, bool isDark) {
+         try {
+-            int dark = 1;   DwmSetWindowAttribute(hwnd, 20, ref dark, 4);   // modo oscuro
++            int dark = isDark ? 1 : 0;  DwmSetWindowAttribute(hwnd, 20, ref dark, 4);   // modo oscuro / claro
++            int acrylic = 3;            DwmSetWindowAttribute(hwnd, 38, ref acrylic, 4);
++        } catch { }
++    }
++    public static bool Enable(IntPtr hwnd, bool isDark) {
++        try {
++            int dark = isDark ? 1 : 0;   DwmSetWindowAttribute(hwnd, 20, ref dark, 4);   // modo oscuro / claro
+             int round = 2;  DwmSetWindowAttribute(hwnd, 33, ref round, 4);  // esquinas redondeadas
+             MARGINS m = new MARGINS(); m.L = -1; m.R = -1; m.T = -1; m.B = -1;
+             DwmExtendFrameIntoClientArea(hwnd, ref m);
+@@ -80,6 +86,7 @@
+ 
+ $reader = New-Object System.Xml.XmlNodeReader ([xml]$script:Xaml)
+ $script:window = [Windows.Markup.XamlReader]::Load($reader)
++Initialize-NurTheme -Window $script:window     # Theme.ps1: estilos + paleta clara/oscura
+ try { $script:window.Icon = New-AppIcon } catch { }
+ 
+ $script:Tint         = $script:window.FindName('Tint')
+@@ -149,55 +156,38 @@
+ 
+ function New-TweakRow($Tweak, [bool]$ShowSeparator) {
+     $grid = New-Object Windows.Controls.Grid
+-    $c1 = New-Object Windows.Controls.ColumnDefinition
+-    $c1.Width = [Windows.GridLength]::new(1, [Windows.GridUnitType]::Star)
+-    $c2 = New-Object Windows.Controls.ColumnDefinition
+-    $c2.Width = [Windows.GridLength]::Auto
+-    [void]$grid.ColumnDefinitions.Add($c1)
+-    [void]$grid.ColumnDefinitions.Add($c2)
++    foreach ($w in @([Windows.GridLength]::new(1, [Windows.GridUnitType]::Star), [Windows.GridLength]::Auto, [Windows.GridLength]::Auto)) {
++        $c = New-Object Windows.Controls.ColumnDefinition
++        $c.Width = $w
++        [void]$grid.ColumnDefinitions.Add($c)
++    }
+ 
+     $left = New-Object Windows.Controls.StackPanel
+-
++    $left.VerticalAlignment = 'Center'
+     $name = New-Object Windows.Controls.TextBlock
+     $name.Text = $Tweak.Name
+-    $name.FontSize = 14
+-    $name.FontWeight = [Windows.FontWeights]::SemiBold
+-    $name.Foreground = [Windows.Media.Brushes]::White
+-
++    Set-NurStyle $name 'Nur.Name'
+     $desc = New-Object Windows.Controls.TextBlock
+     $desc.Text = $Tweak.Description
+-    $desc.TextWrapping = 'Wrap'
+-    $desc.FontSize = 12
+-    $desc.Foreground = Get-Brush '#B3FFFFFF'
++    Set-NurStyle $desc 'Nur.Desc'
+     $desc.Margin = [Windows.Thickness]::new(0, 3, 0, 0)
+-
+-    switch ($Tweak.Risk) {
+-        'Bajo'  { $chipBg = '#1AFFFFFF'; $chipFg = '#FFD0D0D0' }
+-        'Medio' { $chipBg = '#33D9A441'; $chipFg = '#FFEBC66E' }
+-        default { $chipBg = '#33E05555'; $chipFg = '#FFF29A9A' }
+-    }
+-    $chip = New-Object Windows.Controls.Border
+-    $chip.CornerRadius = [Windows.CornerRadius]::new(3)
+-    $chip.Padding = [Windows.Thickness]::new(8, 2, 8, 2)
+-    $chip.Margin = [Windows.Thickness]::new(0, 8, 0, 0)
+-    $chip.HorizontalAlignment = 'Left'
+-    $chip.Background = Get-Brush $chipBg
+-    $chip.BorderBrush = Get-Brush '#33FFFFFF'
+-    $chip.BorderThickness = [Windows.Thickness]::new(1)
+-    $chipText = New-Object Windows.Controls.TextBlock
+-    $chipText.Text = "Riesgo $($Tweak.Risk)"
+-    $chipText.FontSize = 11
+-    $chipText.Foreground = Get-Brush $chipFg
+-    $chip.Child = $chipText
+-
+     [void]$left.Children.Add($name)
+     [void]$left.Children.Add($desc)
+-    [void]$left.Children.Add($chip)
++    [void]$grid.Children.Add($left)
++
++    # Badge de riesgo (ícono + texto + color), en su propia columna junto al interruptor
++    $badge = New-NurRiskBadge $Tweak.Risk
++    if ($badge) {
++        $badge.VerticalAlignment = 'Center'
++        $badge.Margin = [Windows.Thickness]::new(16, 0, 0, 0)
++        [Windows.Controls.Grid]::SetColumn($badge, 1)
++        [void]$grid.Children.Add($badge)
++    }
+ 
+     if ($Tweak.Kind -eq 'action') {
+         # Acción de un solo uso: botón en lugar de interruptor
+         $sw = New-Object Windows.Controls.Button
+-        $sw.Style = $script:window.FindResource('GlassButton')
++        Set-NurStyle $sw 'Nur.Button'
+         $sw.Content = 'Ejecutar'
+         $sw.MinWidth = 100
+         $sw.VerticalAlignment = 'Center'
+@@ -206,9 +196,9 @@
+         $sw.Add_Click({
+             param($sender, $e)
+             $t = $sender.Tag
+-            if ($t.Confirm) {
+-                $ans = [Windows.MessageBox]::Show($t.Confirm, 'NurOptimizador', 'YesNo', 'Question')
+-                if ($ans -ne 'Yes') { return }
++            if ($t.Confirm -or $t.Risk -eq 'Alto') {
++                $msg = if ($t.Confirm) { $t.Confirm } else { $t.Description }
++                if (-not (Show-NurConfirm -Title $t.Name -Message $msg -ConfirmText 'Continuar' -Destructive:($t.Risk -eq 'Alto'))) { return }
+             }
+             $sender.IsEnabled = $false
+             $sender.Content = 'Trabajando...'
+@@ -217,11 +207,13 @@
+             $ok = [bool]($res | Select-Object -Last 1)
+             $sender.Content = if ($ok) { 'Hecho' } else { 'Reintentar' }
+             $sender.IsEnabled = $true
++            if ($ok) { Show-NurToast -Message "Hecho: $($t.Name)" -Kind Success }
++            else     { Show-NurToast -Message "No se pudo: $($t.Name). Mirá el Registro." -Kind Error -Seconds 5 }
+         })
+     }
+     else {
+         $sw = New-Object Windows.Controls.Primitives.ToggleButton
+-        $sw.Style = $script:window.FindResource('Switch')
++        Set-NurStyle $sw 'Switch'
+         $sw.VerticalAlignment = 'Center'
+         $sw.Margin = [Windows.Thickness]::new(20, 0, 0, 0)
+         $sw.Tag = $Tweak
+@@ -232,28 +224,43 @@
+             param($sender, $e)
+             $t = $sender.Tag
+             $want = [bool]$sender.IsChecked
++            $sender.IsEnabled = $false          # feedback inmediato mientras se aplica
++            Update-UI
+             $res = if ($want) { Invoke-Tweak -Tweak $t } else { Invoke-Tweak -Tweak $t -Undo }
+             $ok = [bool]($res | Select-Object -Last 1)
+-            if (-not $ok) { $sender.IsChecked = -not $want }   # volver atrás si falló
+-            elseif ($t.SignOutHint) {
+-                $ans = [Windows.MessageBox]::Show("Para que se vea bien este cambio a veces hace falta cerrar sesión (o reiniciar).`n`n¿Cerrar sesión ahora?", 'NurOptimizador', 'YesNo', 'Question')
+-                if ($ans -eq 'Yes') { shutdown.exe /l }
++            $sender.IsEnabled = $true
++            if (-not $ok) {
++                $sender.IsChecked = -not $want   # volver atrás si falló
++                Show-NurToast -Message "No se pudo cambiar: $($t.Name). Mirá el Registro." -Kind Error -Seconds 5
++            }
++            else {
++                Show-NurToast -Message $(if ($want) { "Aplicado: $($t.Name)" } else { "Revertido: $($t.Name)" }) -Kind Success
++                if ($t.SignOutHint) {
++                    if (Show-NurConfirm -Title 'Falta cerrar sesión' -Message 'Para que se vea bien este cambio a veces hace falta cerrar sesión (o reiniciar).' -ConfirmText 'Cerrar sesión' -CancelText 'Más tarde') { shutdown.exe /l }
++                }
+             }
+         })
+     }
+ 
+     $script:Controls[$Tweak.Id] = $sw
+-    [Windows.Controls.Grid]::SetColumn($sw, 1)
+-    [void]$grid.Children.Add($left)
++    [Windows.Controls.Grid]::SetColumn($sw, 2)
+     [void]$grid.Children.Add($sw)
+ 
+     $row = New-Object Windows.Controls.Border
+-    $row.Padding = [Windows.Thickness]::new(20, 14, 20, 14)
+-    if ($ShowSeparator) {
+-        $row.BorderThickness = [Windows.Thickness]::new(0, 0, 0, 1)
+-        $row.BorderBrush = Get-Brush '#1AFFFFFF'
+-    }
++    Set-NurStyle $row 'Nur.Row'
++    $row.Padding = [Windows.Thickness]::new(18, 14, 18, 14)
++    if ($ShowSeparator) { $row.BorderThickness = [Windows.Thickness]::new(0, 0, 0, 1) }   # el color sale del tema
+     $row.Child = $grid
++    $row.Tag = $sw
++    # Toda la fila es clicable para los interruptores (las acciones piden clic explícito en el botón)
++    $row.Add_MouseLeftButtonUp({
++        param($s, $e)
++        $c = $s.Tag
++        if ($c -is [Windows.Controls.Primitives.ToggleButton] -and $c.IsEnabled -and -not $c.IsMouseOver) {
++            $c.IsChecked = -not [bool]$c.IsChecked
++            $c.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent))
++        }
++    })
+     return $row
+ }
+ 
+@@ -266,10 +273,8 @@
+ 
+     $title = New-Object Windows.Controls.TextBlock
+     $title.Text = $group.Name
+-    $title.FontSize = 16
+-    $title.FontWeight = [Windows.FontWeights]::SemiBold
+-    $title.Foreground = [Windows.Media.Brushes]::White
+-    $title.Margin = [Windows.Thickness]::new(6, 0, 0, 8)
++    Set-NurStyle $title 'Nur.GroupTitle'
++    $title.Margin = [Windows.Thickness]::new(16, 0, 0, 8)
+ 
+     $card = New-Object Windows.Controls.Border
+     $card.Style = $script:window.FindResource('GlassCard')
+@@ -339,10 +344,10 @@
+         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($script:window)).Handle
+         $src = [System.Windows.Interop.HwndSource]::FromHwnd($hwnd)
+         $src.CompositionTarget.BackgroundColor = [System.Windows.Media.Colors]::Transparent
+-        $ok = [NurGlass]::Enable($hwnd)
++        $ok = [NurGlass]::Enable($hwnd, $script:NurIsDark)
+     }
+     if (-not $ok) {
+-        $script:Tint.Background = $script:window.FindResource('FallbackBg')
++        $script:Tint.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Nur.Bg.Solid')
+         Write-Log 'Acrílico no disponible en esta versión de Windows: usando fondo de respaldo.'
+     }
+ })
+@@ -449,30 +454,26 @@
+ 
+ function New-OptionRow($Tweak, [bool]$ShowSeparator) {
+     $grid = New-Object Windows.Controls.Grid
+-    $c1 = New-Object Windows.Controls.ColumnDefinition
+-    $c1.Width = [Windows.GridLength]::new(1, [Windows.GridUnitType]::Star)
+-    $c2 = New-Object Windows.Controls.ColumnDefinition
+-    $c2.Width = [Windows.GridLength]::Auto
+-    [void]$grid.ColumnDefinitions.Add($c1)
+-    [void]$grid.ColumnDefinitions.Add($c2)
++    foreach ($w in @([Windows.GridLength]::new(1, [Windows.GridUnitType]::Star), [Windows.GridLength]::Auto)) {
++        $c = New-Object Windows.Controls.ColumnDefinition
++        $c.Width = $w
++        [void]$grid.ColumnDefinitions.Add($c)
++    }
+ 
+     $left = New-Object Windows.Controls.StackPanel
++    $left.VerticalAlignment = 'Center'
+     $name = New-Object Windows.Controls.TextBlock
+     $name.Text = $Tweak.Name
+-    $name.FontSize = 14
+-    $name.FontWeight = [Windows.FontWeights]::SemiBold
+-    $name.Foreground = [Windows.Media.Brushes]::White
++    Set-NurStyle $name 'Nur.Name'
+     $desc = New-Object Windows.Controls.TextBlock
+     $desc.Text = $Tweak.Description
+-    $desc.TextWrapping = 'Wrap'
+-    $desc.FontSize = 12
+-    $desc.Foreground = Get-Brush '#B3FFFFFF'
++    Set-NurStyle $desc 'Nur.Desc'
+     $desc.Margin = [Windows.Thickness]::new(0, 3, 0, 0)
+     [void]$left.Children.Add($name)
+     [void]$left.Children.Add($desc)
+ 
+     $sw = New-Object Windows.Controls.Primitives.ToggleButton
+-    $sw.Style = $script:window.FindResource('Switch')
++    Set-NurStyle $sw 'Switch'
+     $sw.VerticalAlignment = 'Center'
+     $sw.Margin = [Windows.Thickness]::new(20, 0, 0, 0)
+     $sw.Tag = $Tweak
+@@ -483,13 +484,15 @@
+     [void]$grid.Children.Add($sw)
+ 
+     $row = New-Object Windows.Controls.Border
++    Set-NurStyle $row 'Nur.Row'
+     $row.Padding = [Windows.Thickness]::new(18, 12, 18, 12)
+-    if ($ShowSeparator) {
+-        $row.BorderThickness = [Windows.Thickness]::new(0, 0, 0, 1)
+-        $row.BorderBrush = Get-Brush '#1AFFFFFF'
+-    }
++    if ($ShowSeparator) { $row.BorderThickness = [Windows.Thickness]::new(0, 0, 0, 1) }
+     $row.Child = $grid
+     $row.Tag = $sw          # para poder leer el interruptor desde la fila
++    $row.Add_MouseLeftButtonUp({
++        param($s, $e)
++        if (-not $s.Tag.IsMouseOver) { $s.Tag.IsChecked = -not [bool]$s.Tag.IsChecked }
++    })
+     return $row
+ }
+ 
+@@ -511,10 +514,8 @@
+     foreach ($g in ($opt | Group-Object OptionalGroup)) {
+         $title = New-Object Windows.Controls.TextBlock
+         $title.Text = $g.Name
+-        $title.FontSize = 15
+-        $title.FontWeight = [Windows.FontWeights]::SemiBold
+-        $title.Foreground = [Windows.Media.Brushes]::White
+-        $title.Margin = [Windows.Thickness]::new(4, 8, 0, 6)
++        Set-NurStyle $title 'Nur.GroupTitle'
++        $title.Margin = [Windows.Thickness]::new(16, 8, 0, 6)
+         [void]$script:WzOptList.Children.Add($title)
+ 
+         $card = New-Object Windows.Controls.Border
+@@ -551,10 +552,8 @@
+         if ($apps.Count -eq 0) { continue }
+         $title = New-Object Windows.Controls.TextBlock
+         $title.Text = $grp
+-        $title.FontSize = 15
+-        $title.FontWeight = [Windows.FontWeights]::SemiBold
+-        $title.Foreground = [Windows.Media.Brushes]::White
+-        $title.Margin = [Windows.Thickness]::new(4, 8, 0, 6)
++        Set-NurStyle $title 'Nur.GroupTitle'
++        $title.Margin = [Windows.Thickness]::new(16, 8, 0, 6)
+         [void]$script:WzAppsList.Children.Add($title)
+ 
+         $card = New-Object Windows.Controls.Border
+@@ -598,8 +597,7 @@
+            "  - Desanclar todo de la barra de tareas y del menú Inicio, y quitar Widgets`n" +
+            "  - Desactivar servicios como Escritorio remoto, zona móvil y administración de radio (modo avión)`n`n" +
+            "Casi todo se puede revertir desde el modo avanzado, pero quitar apps y OneDrive no.`n`n¿Continuar?"
+-    $ans = [Windows.MessageBox]::Show($msg, 'NurOptimizador', 'YesNo', 'Question')
+-    if ($ans -ne 'Yes') { return }
++    if (-not (Show-NurConfirm -Title 'Modo rápido' -Message $msg -ConfirmText 'Aplicar')) { return }
+     $script:WzProgTitle.Text = 'Optimizando tu PC...'
+     Show-WizardPage 'Progress'
+     Update-UI

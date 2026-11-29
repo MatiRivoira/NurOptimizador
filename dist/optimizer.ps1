@@ -1481,469 +1481,588 @@ $script:Tweaks = @'
 $script:Xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="NurOptimizador" Width="1060" Height="700"
-        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanMinimize"
-        Background="Transparent" Foreground="White"
-        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
-  <Window.Resources>
+        Title="NurOptimizador" Width="1060" Height="720"
+        WindowStyle="None" ResizeMode="CanMinimize" AllowsTransparency="False"
+        Background="Transparent" WindowStartupLocation="CenterScreen"
+        FontFamily="{DynamicResource Nur.Font}" UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <!-- Todos los estilos y colores vienen de Controls.xaml + Theme.*.xaml (se fusionan en Initialize-NurTheme).
+       Por eso aquí solo se usa DynamicResource. -->
+  <Grid>
+    <!-- Capa de color sobre el acrílico. Si no hay acrílico, UI.ps1 la cambia por Nur.Bg.Solid -->
+    <Border x:Name="Tint" Background="{DynamicResource Nur.Bg.Window}"/>
 
-    <!-- Fondo con tinte translúcido (sobre acrílico) y versión opaca de respaldo -->
-    <LinearGradientBrush x:Key="GlassTint" StartPoint="0,0" EndPoint="1,1">
-      <GradientStop Color="#CC2B2B2B" Offset="0"/>
-      <GradientStop Color="#CC232323" Offset="0.5"/>
-      <GradientStop Color="#CC171717" Offset="1"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="FallbackBg" StartPoint="0,0" EndPoint="1,1">
-      <GradientStop Color="#FF2B2B2B" Offset="0"/>
-      <GradientStop Color="#FF232323" Offset="0.5"/>
-      <GradientStop Color="#FF151515" Offset="1"/>
-    </LinearGradientBrush>
-    <!-- Borde finísimo de la ventana: más claro arriba, casi invisible abajo -->
-    <LinearGradientBrush x:Key="EdgeBrush" StartPoint="0,0" EndPoint="0,1">
-      <GradientStop Color="#55FFFFFF" Offset="0"/>
-      <GradientStop Color="#18FFFFFF" Offset="0.4"/>
-      <GradientStop Color="#0DFFFFFF" Offset="1"/>
-    </LinearGradientBrush>
-    <!-- Tarjeta de vidrio esmerilado oscuro -->
-    <Style x:Key="GlassCard" TargetType="Border">
-      <Setter Property="CornerRadius" Value="20"/>
-      <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="Background">
-        <Setter.Value>
-          <LinearGradientBrush StartPoint="0,0" EndPoint="0.8,1">
-            <GradientStop Color="#26FFFFFF" Offset="0"/>
-            <GradientStop Color="#0EFFFFFF" Offset="1"/>
-          </LinearGradientBrush>
-        </Setter.Value>
-      </Setter>
-      <Setter Property="BorderBrush">
-        <Setter.Value>
-          <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#48FFFFFF" Offset="0"/>
-            <GradientStop Color="#14FFFFFF" Offset="0.5"/>
-            <GradientStop Color="#0AFFFFFF" Offset="1"/>
-          </LinearGradientBrush>
-        </Setter.Value>
-      </Setter>
-      <Setter Property="Effect">
-        <Setter.Value>
-          <DropShadowEffect BlurRadius="34" ShadowDepth="10" Direction="270" Opacity="0.45" Color="Black"/>
-        </Setter.Value>
-      </Setter>
-    </Style>
+    <Grid x:Name="Body">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
 
-    <!-- Interruptor: perla cuando está encendido -->
-    <Style x:Key="Switch" TargetType="ToggleButton">
-      <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="ToggleButton">
-            <Grid Width="48" Height="26" Background="Transparent">
-              <Border x:Name="Track" CornerRadius="13" Background="#1FFFFFFF" BorderBrush="#55FFFFFF" BorderThickness="1"/>
-              <Ellipse x:Name="Knob" Width="18" Height="18" Fill="#FFD2D2D2" HorizontalAlignment="Left" Margin="4,0,0,0"/>
-            </Grid>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Track" Property="Background">
-                  <Setter.Value>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                      <GradientStop Color="#FFF7F7F7" Offset="0"/>
-                      <GradientStop Color="#FFBFC4CC" Offset="1"/>
-                    </LinearGradientBrush>
-                  </Setter.Value>
-                </Setter>
-                <Setter TargetName="Track" Property="BorderBrush" Value="#99FFFFFF"/>
-                <Setter TargetName="Knob" Property="Fill" Value="#FF202020"/>
-                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
-                <Setter TargetName="Knob" Property="Margin" Value="0,0,4,0"/>
-              </Trigger>
-              <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Opacity" Value="0.5"/>
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <!-- Item de navegación lateral -->
-    <Style x:Key="NavItem" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="#B3FFFFFF"/>
-      <Setter Property="Margin" Value="0,3"/>
-      <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="Bd" CornerRadius="12" Padding="12,10" Background="Transparent"
-                    BorderThickness="1" BorderBrush="Transparent">
-              <StackPanel Orientation="Horizontal">
-                <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"
-                           Width="28" VerticalAlignment="Center"/>
-                <ContentPresenter VerticalAlignment="Center"/>
-              </StackPanel>
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="#14FFFFFF"/>
-              </Trigger>
-              <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="#26FFFFFF"/>
-                <Setter TargetName="Bd" Property="BorderBrush" Value="#40FFFFFF"/>
-                <Setter Property="Foreground" Value="White"/>
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <!-- Botones de ventana estilo Windows: minimizar y cerrar -->
-    <Style x:Key="CaptionBtn" TargetType="Button">
-      <Setter Property="Width" Value="46"/>
-      <Setter Property="Height" Value="36"/>
-      <Setter Property="Foreground" Value="White"/>
-      <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
-      <Setter Property="FontSize" Value="10"/>
-      <Setter Property="Cursor" Value="Arrow"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Border x:Name="Bd" Background="Transparent">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="#26FFFFFF"/>
-              </Trigger>
-              <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="#14FFFFFF"/>
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-    <Style x:Key="CloseBtn" TargetType="Button" BasedOn="{StaticResource CaptionBtn}">
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Border x:Name="Bd" Background="Transparent">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="#FFC42B1C"/>
-              </Trigger>
-              <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="#FF9E1F14"/>
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <!-- Botón de vidrio (borde fino, como las etiquetas 4K / PSD de la referencia) -->
-    <Style x:Key="GlassButton" TargetType="Button">
-      <Setter Property="Foreground" Value="White"/>
-      <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Border x:Name="Bd" CornerRadius="12" Padding="14,9" Background="#1AFFFFFF"
-                    BorderBrush="#4DFFFFFF" BorderThickness="1">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="#33FFFFFF"/>
-                <Setter TargetName="Bd" Property="BorderBrush" Value="#80FFFFFF"/>
-              </Trigger>
-              <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Opacity" Value="0.5"/>
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <!-- Barra de scroll fina -->
-    <Style TargetType="ScrollBar">
-      <Setter Property="Width" Value="8"/>
-      <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="ScrollBar">
-            <Track x:Name="PART_Track" IsDirectionReversed="True">
-              <Track.Thumb>
-                <Thumb>
-                  <Thumb.Template>
-                    <ControlTemplate TargetType="Thumb">
-                      <Border CornerRadius="4" Background="#55FFFFFF" Margin="1"/>
-                    </ControlTemplate>
-                  </Thumb.Template>
-                </Thumb>
-              </Track.Thumb>
-            </Track>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <!-- Barra de progreso de vidrio -->
-    <Style x:Key="GlassProgress" TargetType="ProgressBar">
-      <Setter Property="Height" Value="14"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="ProgressBar">
-            <Grid>
-              <Border x:Name="PART_Track" CornerRadius="7" Background="#26FFFFFF" BorderBrush="#66FFFFFF" BorderThickness="1"/>
-              <Border x:Name="PART_Indicator" CornerRadius="7" HorizontalAlignment="Left">
-                <Border.Background>
-                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Color="#FFF4F4F4" Offset="0"/>
-                    <GradientStop Color="#FFB7BDC8" Offset="1"/>
-                  </LinearGradientBrush>
-                </Border.Background>
-              </Border>
-            </Grid>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-  </Window.Resources>
-
-  <Border x:Name="Tint" Background="{StaticResource GlassTint}" BorderBrush="{StaticResource EdgeBrush}" BorderThickness="1" ClipToBounds="True">
-    <Grid>
-      <!-- Reflejos difusos (como los objetos cromados detrás del vidrio): perla, gris azulado y un toque dorado -->
-      <Ellipse Width="400" Height="400" Fill="#66E4EAF6" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-170,-110,0" IsHitTestVisible="False">
-        <Ellipse.Effect><BlurEffect Radius="110"/></Ellipse.Effect>
-      </Ellipse>
-      <Ellipse Width="320" Height="320" Fill="#55B9C4DA" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-170,160,0,0" IsHitTestVisible="False">
-        <Ellipse.Effect><BlurEffect Radius="100"/></Ellipse.Effect>
-      </Ellipse>
-      <Ellipse Width="560" Height="300" Fill="#55E2E8F2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,120,-170" IsHitTestVisible="False">
-        <Ellipse.Effect><BlurEffect Radius="120"/></Ellipse.Effect>
-      </Ellipse>
-      <Ellipse Width="240" Height="240" Fill="#44D8C98F" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="40,0,0,-130" IsHitTestVisible="False">
-        <Ellipse.Effect><BlurEffect Radius="90"/></Ellipse.Effect>
-      </Ellipse>
-
-      <Grid>
-        <Grid.RowDefinitions>
-          <RowDefinition Height="36"/>
-          <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="250"/>
-          <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
-
-        <!-- Barra de título: solo los botones de ventana, a la derecha como en Windows -->
-        <Border x:Name="TitleBar" Grid.Row="0" Grid.ColumnSpan="2" Background="Transparent">
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-            <Button x:Name="BtnMin" Style="{StaticResource CaptionBtn}" Content="&#xE921;" ToolTip="Minimizar"/>
-            <Button x:Name="BtnClose" Style="{StaticResource CloseBtn}" Content="&#xE8BB;" ToolTip="Cerrar"/>
-          </StackPanel>
-        </Border>
-
-        <!-- Barra lateral -->
-        <Border x:Name="Sidebar" Visibility="Collapsed" Grid.Row="1" Grid.Column="0" Style="{StaticResource GlassCard}" Margin="16,0,12,16" Padding="14">
-          <DockPanel>
-            <StackPanel DockPanel.Dock="Bottom">
-              <Button x:Name="BtnRestore" Style="{StaticResource GlassButton}" Content="Crear punto ahora"/>
-            </StackPanel>
-            <StackPanel DockPanel.Dock="Top" Margin="6,6,0,22">
-              <TextBlock FontSize="22"><Run FontWeight="Bold" Foreground="#8E8E8E" Text="Nur"/><Run FontWeight="Light" Foreground="#F2F2F2" Text="Optimizador"/></TextBlock>
-              <TextBlock x:Name="SideVersion" Foreground="#99FFFFFF" FontSize="12" Margin="1,2,0,0"/>
-            </StackPanel>
-            <StackPanel>
-              <RadioButton x:Name="NavOptimizar" Style="{StaticResource NavItem}" Tag="&#xE945;" Content="Optimizar" IsChecked="True" GroupName="nav"/>
-              <RadioButton x:Name="NavPersonalizar" Style="{StaticResource NavItem}" Tag="&#xE771;" Content="Personalizar" GroupName="nav"/>
-              <RadioButton x:Name="NavMantenimiento" Style="{StaticResource NavItem}" Tag="&#xE713;" Content="Mantenimiento" GroupName="nav"/>
-              <RadioButton x:Name="NavComandos" Style="{StaticResource NavItem}" Tag="&#xE756;" Content="Comandos" GroupName="nav"/>
-              <RadioButton x:Name="NavRegistro" Style="{StaticResource NavItem}" Tag="&#xE8A5;" Content="Registro" GroupName="nav"/>
-            </StackPanel>
-          </DockPanel>
-        </Border>
-
-        <!-- Contenido -->
-        <Grid x:Name="ContentArea" Visibility="Collapsed" Grid.Row="1" Grid.Column="1" Margin="0,0,16,16">
+      <!-- ============ SIDEBAR ============ -->
+      <Border x:Name="Sidebar" Width="232" Visibility="Collapsed"
+              Background="{DynamicResource Nur.Bg.Sidebar}" BorderBrush="{DynamicResource Nur.Border}" BorderThickness="0,0,1,0">
+        <Grid Margin="14,48,14,16">
           <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
-
-          <Grid Grid.Row="0" Margin="6,0,0,14">
-            <StackPanel VerticalAlignment="Center">
-              <TextBlock x:Name="PageTitle" FontSize="26" FontWeight="SemiBold" Text="Optimizar"/>
-              <TextBlock x:Name="PageSub" Foreground="#B3FFFFFF" FontSize="12.5" Margin="1,2,0,0"/>
+          <StackPanel Orientation="Horizontal" Margin="6,0,0,22">
+            <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource Nur.Accent}">
+              <TextBlock Text="N" FontSize="19" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="NurOptimizador" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Nur.Text}"/>
+              <TextBlock x:Name="SideVersion" FontSize="11" Foreground="{DynamicResource Nur.Text2}"/>
             </StackPanel>
-            <Border x:Name="SearchBorder" Style="{StaticResource GlassCard}" CornerRadius="12"
-                    Width="270" Height="38" HorizontalAlignment="Right" VerticalAlignment="Center">
-              <Grid>
-                <TextBlock x:Name="SearchHint" Text="Buscar ajustes" Foreground="#99FFFFFF"
-                           Margin="14,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0" Foreground="White"
-                         CaretBrush="White" VerticalContentAlignment="Center" Padding="10,0"/>
-              </Grid>
-            </Border>
-          </Grid>
+          </StackPanel>
 
-          <Grid Grid.Row="1">
-            <ScrollViewer x:Name="PageOptimizar" VerticalScrollBarVisibility="Auto">
-              <StackPanel x:Name="PanelOptimizar" Margin="0,0,10,0"/>
-            </ScrollViewer>
-            <ScrollViewer x:Name="PagePersonalizar" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-              <StackPanel x:Name="PanelPersonalizar" Margin="0,0,10,0"/>
-            </ScrollViewer>
-            <ScrollViewer x:Name="PageMantenimiento" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-              <StackPanel x:Name="PanelMantenimiento" Margin="0,0,10,0"/>
-            </ScrollViewer>
-            <ScrollViewer x:Name="PageComandos" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-              <StackPanel Margin="0,0,10,0">
-                <Border Style="{StaticResource GlassCard}" Padding="22,18">
-                  <StackPanel>
-                    <TextBlock x:Name="CmdHeading" FontSize="17" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="CmdIntro" TextWrapping="Wrap" Foreground="#B3FFFFFF" FontSize="12.5" Margin="0,6,0,14"/>
-                    <Button x:Name="CmdRun" Style="{StaticResource GlassButton}" HorizontalAlignment="Left"/>
-                  </StackPanel>
-                </Border>
-                <StackPanel x:Name="PanelComandos" Margin="0,16,0,24"/>
-              </StackPanel>
-            </ScrollViewer>
-            <Border x:Name="PageRegistro" Style="{StaticResource GlassCard}" Visibility="Collapsed" Padding="14">
-              <TextBox x:Name="LogBox" IsReadOnly="True" Background="Transparent" BorderThickness="0"
-                       Foreground="#CFCFCF" FontFamily="Consolas" FontSize="12.5"
-                       VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
-            </Border>
-          </Grid>
+          <StackPanel Grid.Row="1">
+            <RadioButton x:Name="NavOptimizar"     GroupName="nav" Style="{DynamicResource Nur.SidebarItem}" Tag="&#xE945;" Content="Optimizar" IsChecked="True"/>
+            <RadioButton x:Name="NavPersonalizar"  GroupName="nav" Style="{DynamicResource Nur.SidebarItem}" Tag="&#xE771;" Content="Personalizar"/>
+            <RadioButton x:Name="NavMantenimiento" GroupName="nav" Style="{DynamicResource Nur.SidebarItem}" Tag="&#xE713;" Content="Mantenimiento"/>
+            <RadioButton x:Name="NavComandos"      GroupName="nav" Style="{DynamicResource Nur.SidebarItem}" Tag="&#xE756;" Content="Comandos"/>
+            <RadioButton x:Name="NavRegistro"      GroupName="nav" Style="{DynamicResource Nur.SidebarItem}" Tag="&#xE8A5;" Content="Registro"/>
+          </StackPanel>
+
+          <Button x:Name="BtnRestore" Grid.Row="2" Style="{DynamicResource Nur.Button}" Content="Crear punto de restauración"/>
         </Grid>
+      </Border>
 
-        <!-- Asistente de inicio -->
-        <Grid x:Name="Wizard" Grid.Row="1" Grid.ColumnSpan="2" Margin="16,0,16,16">
-          <Border Style="{StaticResource GlassCard}" Width="660" MaxHeight="610" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="34">
+      <!-- ============ CONTENIDO ============ -->
+      <Grid x:Name="ContentArea" Grid.Column="1" Margin="32,52,32,20" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,18">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel>
+            <TextBlock x:Name="PageTitle" Style="{DynamicResource Nur.PageTitle}"/>
+            <TextBlock x:Name="PageSub" Style="{DynamicResource Nur.Subtitle}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+          <Border x:Name="SearchBorder" Grid.Column="1" Width="240" Height="32" CornerRadius="8" VerticalAlignment="Top"
+                  Background="{DynamicResource Nur.Bg.Input}" Padding="10,0">
             <Grid>
-
-              <StackPanel x:Name="WzRestore">
-                <TextBlock Text="Antes de comenzar" FontSize="28" FontWeight="SemiBold"/>
-                <TextBlock Text="¿Querés hacer un punto de restauración? Si algo no te gusta, podés volver a cómo estaba tu PC."
-                           TextWrapping="Wrap" Foreground="#CCFFFFFF" FontSize="14" Margin="0,10,0,26"/>
-                <StackPanel x:Name="WzRestoreButtons" Orientation="Horizontal">
-                  <Button x:Name="WzRestoreYes" Style="{StaticResource GlassButton}" Content="Sí, crear punto" MinWidth="170" Margin="0,0,12,0"/>
-                  <Button x:Name="WzRestoreNo" Style="{StaticResource GlassButton}" Content="No, continuar" MinWidth="170"/>
-                </StackPanel>
-                <TextBlock x:Name="WzRestoreBusy" Visibility="Collapsed" Foreground="#CFCFCF" FontSize="14" TextWrapping="Wrap"
-                           Text="Creando el punto de restauración... puede tardar unos segundos."/>
-              </StackPanel>
-
-              <StackPanel x:Name="WzMode" Visibility="Collapsed">
-                <TextBlock Text="Elegí cómo querés optimizar" FontSize="28" FontWeight="SemiBold"/>
-                <TextBlock Text="Podés dejar que la app aplique todo lo recomendado, o elegir ajuste por ajuste."
-                           TextWrapping="Wrap" Foreground="#CCFFFFFF" FontSize="14" Margin="0,10,0,24"/>
-                <Grid>
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="14"/>
-                    <ColumnDefinition Width="*"/>
-                  </Grid.ColumnDefinitions>
-                  <Button x:Name="WzQuick" Grid.Column="0" Style="{StaticResource GlassButton}" Height="180">
-                    <StackPanel>
-                      <TextBlock Text="Modo rápido" FontSize="21" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                      <TextBlock x:Name="WzQuickDesc" TextWrapping="Wrap" TextAlignment="Center" Foreground="#CCFFFFFF" FontSize="12.5" Margin="0,12,0,0"/>
-                    </StackPanel>
-                  </Button>
-                  <Button x:Name="WzAdvanced" Grid.Column="2" Style="{StaticResource GlassButton}" Height="180">
-                    <StackPanel>
-                      <TextBlock Text="Modo avanzado" FontSize="21" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                      <TextBlock x:Name="WzAdvDesc" TextWrapping="Wrap" TextAlignment="Center" Foreground="#CCFFFFFF" FontSize="12.5" Margin="0,12,0,0"/>
-                    </StackPanel>
-                  </Button>
-                </Grid>
-              </StackPanel>
-
-              <StackPanel x:Name="WzProgress" Visibility="Collapsed">
-                <TextBlock x:Name="WzProgTitle" Text="Optimizando tu PC..." FontSize="28" FontWeight="SemiBold"/>
-                <TextBlock Text="No cierres la ventana. Algunos pasos tardan un rato y la ventana puede quedar quieta unos segundos."
-                           TextWrapping="Wrap" Foreground="#CCFFFFFF" FontSize="13" Margin="0,8,0,26"/>
-                <ProgressBar x:Name="WzProgBar" Style="{StaticResource GlassProgress}" Minimum="0" Maximum="100" Value="0"/>
-                <Grid Margin="0,12,0,0">
-                  <TextBlock x:Name="WzProgText" Foreground="White" FontSize="14" TextTrimming="CharacterEllipsis" Margin="0,0,90,0"/>
-                  <TextBlock x:Name="WzProgCount" Foreground="#B3FFFFFF" FontSize="13" HorizontalAlignment="Right"/>
-                </Grid>
-              </StackPanel>
-
-              <StackPanel x:Name="WzOptional" Visibility="Collapsed">
-                <TextBlock x:Name="WzOptTitle" Text="Ajustes opcionales" FontSize="28" FontWeight="SemiBold"/>
-                <TextBlock x:Name="WzOptSub" Text="Estos no se aplican solos porque dependen de cómo uses tu PC. Marcá los que quieras."
-                           TextWrapping="Wrap" Foreground="#CCFFFFFF" FontSize="14" Margin="0,10,0,16"/>
-                <ScrollViewer MaxHeight="330" VerticalScrollBarVisibility="Auto">
-                  <StackPanel x:Name="WzOptList" Margin="0,0,10,0"/>
-                </ScrollViewer>
-                <StackPanel Orientation="Horizontal" Margin="0,22,0,0">
-                  <Button x:Name="WzOptApply" Style="{StaticResource GlassButton}" Content="Aplicar los marcados" MinWidth="190" Margin="0,0,12,0"/>
-                  <Button x:Name="WzOptSkip" Style="{StaticResource GlassButton}" Content="Omitir" MinWidth="120"/>
-                </StackPanel>
-              </StackPanel>
-
-              <StackPanel x:Name="WzEdge" Visibility="Collapsed">
-                <TextBlock Text="Microsoft Edge" FontSize="28" FontWeight="SemiBold"/>
-                <TextBlock Text="¿Querés eliminar Microsoft Edge de tu PC?" TextWrapping="Wrap" Foreground="#CCFFFFFF" FontSize="15" Margin="0,10,0,10"/>
-                <TextBlock TextWrapping="Wrap" Foreground="#99FFFFFF" FontSize="12.5" Margin="0,0,0,24"
-                           Text="Windows protege Edge, así que la app prueba 4 métodos; el último modifica temporalmente un archivo protegido del sistema (con copia de seguridad) y lo restaura. Si ninguno funciona, no se cambia nada y te ofrezco desactivar sus actualizaciones. Algunas funciones de Windows (enlaces de ayuda, resultados web) abren Edge. Si lo quitás y no tenés otro navegador, te ofrezco instalar Chrome o Brave."/>
-                <StackPanel Orientation="Horizontal">
-                  <Button x:Name="WzEdgeYes" Style="{StaticResource GlassButton}" Content="Sí, eliminar Edge" MinWidth="190" Margin="0,0,12,0"/>
-                  <Button x:Name="WzEdgeNo" Style="{StaticResource GlassButton}" Content="No, mantenerlo" MinWidth="170"/>
-                </StackPanel>
-              </StackPanel>
-
-              <StackPanel x:Name="WzEdgeUpd" Visibility="Collapsed">
-                <TextBlock Text="Desactivar Edge" FontSize="28" FontWeight="SemiBold"/>
-                <TextBlock x:Name="WzEdgeUpdNote" TextWrapping="Wrap" Foreground="#FFEBC66E" FontSize="13" Margin="0,10,0,0"/>
-                <TextBlock Text="¿Querés desactivar Edge (IA, promos, segundo plano, telemetría y actualizaciones) sin desinstalarlo?" TextWrapping="Wrap" Foreground="#CCFFFFFF" FontSize="15" Margin="0,10,0,10"/>
-                <TextBlock TextWrapping="Wrap" Foreground="#99FFFFFF" FontSize="12.5" Margin="0,0,0,24"
-                           Text="Edge queda instalado pero apagado, y dejará de actualizarse solo: puede quedar con fallas de seguridad sin corregir. Solo conviene si no lo usás."/>
-                <StackPanel Orientation="Horizontal">
-                  <Button x:Name="WzEdgeUpdYes" Style="{StaticResource GlassButton}" Content="Sí, desactivar" MinWidth="170" Margin="0,0,12,0"/>
-                  <Button x:Name="WzEdgeUpdNo" Style="{StaticResource GlassButton}" Content="No, dejarlas" MinWidth="170"/>
-                </StackPanel>
-              </StackPanel>
-
-              <StackPanel x:Name="WzApps" Visibility="Collapsed">
-                <TextBlock Text="Instalar un navegador" FontSize="28" FontWeight="SemiBold"/>
-                <TextBlock TextWrapping="Wrap" Foreground="#CCFFFFFF" FontSize="14" Margin="0,10,0,14"
-                           Text="No se detectó Google Chrome ni Brave en tu PC. Sin un navegador no vas a poder abrir páginas web, así que marcá al menos uno. Más abajo tenés programas opcionales."/>
-                <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
-                  <StackPanel x:Name="WzAppsList" Margin="0,0,10,0"/>
-                </ScrollViewer>
-                <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
-                  <Button x:Name="WzAppsInstall" Style="{StaticResource GlassButton}" Content="Instalar los marcados" MinWidth="200" Margin="0,0,12,0"/>
-                  <Button x:Name="WzAppsSkip" Style="{StaticResource GlassButton}" Content="Omitir" MinWidth="120"/>
-                </StackPanel>
-              </StackPanel>
-
-              <StackPanel x:Name="WzDone" Visibility="Collapsed">
-                <TextBlock Text="Listo" FontSize="28" FontWeight="SemiBold"/>
-                <TextBlock x:Name="WzDoneText" TextWrapping="Wrap" Foreground="#CCFFFFFF" FontSize="14" Margin="0,10,0,26"/>
-                <StackPanel Orientation="Horizontal">
-                  <Button x:Name="WzDoneAdvanced" Style="{StaticResource GlassButton}" Content="Abrir modo avanzado" MinWidth="190" Margin="0,0,12,0"/>
-                  <Button x:Name="WzDoneClose" Style="{StaticResource GlassButton}" Content="Cerrar" MinWidth="120"/>
-                </StackPanel>
-              </StackPanel>
-
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <TextBlock Text="&#xE721;" FontFamily="{DynamicResource Nur.Icons}" FontSize="13"
+                         Foreground="{DynamicResource Nur.Text2}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <Grid Grid.Column="1">
+                <TextBlock x:Name="SearchHint" Text="Buscar ajustes" FontSize="13" Foreground="{DynamicResource Nur.Text2}"
+                           VerticalAlignment="Center" IsHitTestVisible="False"/>
+                <TextBox x:Name="SearchBox" Style="{DynamicResource Nur.PlainTextBox}"/>
+              </Grid>
             </Grid>
           </Border>
-          <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,0,0,0">
-            <TextBlock FontSize="22"><Run FontWeight="Bold" Foreground="#8E8E8E" Text="Nur"/><Run FontWeight="Light" Foreground="#F2F2F2" Text="Optimizador"/></TextBlock>
-            <TextBlock x:Name="WzVersion" Foreground="#99FFFFFF" FontSize="12" Margin="1,2,0,0"/>
+        </Grid>
+
+        <Grid Grid.Row="1">
+          <ScrollViewer x:Name="PageOptimizar" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="PanelOptimizar" Margin="0,0,10,24"/></ScrollViewer>
+          <ScrollViewer x:Name="PagePersonalizar" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><StackPanel x:Name="PanelPersonalizar" Margin="0,0,10,24"/></ScrollViewer>
+          <ScrollViewer x:Name="PageMantenimiento" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><StackPanel x:Name="PanelMantenimiento" Margin="0,0,10,24"/></ScrollViewer>
+
+          <ScrollViewer x:Name="PageComandos" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+            <StackPanel Margin="0,0,10,24">
+              <Border Style="{DynamicResource Nur.Card}" Padding="24">
+                <StackPanel>
+                  <TextBlock x:Name="CmdHeading" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Nur.Text}" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="CmdIntro" Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,6,0,18"/>
+                  <Button x:Name="CmdRun" Style="{DynamicResource Nur.Button.Primary}" HorizontalAlignment="Left" MinWidth="160"/>
+                </StackPanel>
+              </Border>
+              <StackPanel x:Name="PanelComandos" Visibility="Collapsed"/>
+            </StackPanel>
+          </ScrollViewer>
+
+          <Border x:Name="PageRegistro" Style="{DynamicResource Nur.Card}" Margin="0,0,10,24" Visibility="Collapsed">
+            <TextBox x:Name="LogBox" Style="{DynamicResource Nur.PlainTextBox}" IsReadOnly="True" Padding="16"
+                     FontFamily="Cascadia Mono, Consolas" FontSize="12" TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto" Foreground="{DynamicResource Nur.Text2}"/>
+          </Border>
+        </Grid>
+      </Grid>
+
+      <!-- ============ ASISTENTE ============ -->
+      <Grid x:Name="Wizard" Grid.ColumnSpan="2" Margin="0,40,0,0">
+        <Grid MaxWidth="560" Margin="32,0">
+
+          <StackPanel x:Name="WzRestore" VerticalAlignment="Center">
+            <TextBlock Text="Punto de restauración" Style="{DynamicResource Nur.PageTitle}"/>
+            <TextBlock Style="{DynamicResource Nur.Desc}" FontSize="14" Margin="0,8,0,24"
+                       Text="Antes de tocar nada, conviene crear un punto de restauración de Windows. Si algo sale mal, podés volver atrás."/>
+            <StackPanel x:Name="WzRestoreButtons">
+              <Button x:Name="WzRestoreYes" Style="{DynamicResource Nur.Button.Primary}" Content="Crear punto de restauración" Padding="16,10"/>
+              <Button x:Name="WzRestoreNo" Style="{DynamicResource Nur.Button}" Content="Omitir" Margin="0,10,0,0" Padding="16,10"/>
+            </StackPanel>
+            <StackPanel x:Name="WzRestoreBusy" Visibility="Collapsed">
+              <TextBlock Text="Creando punto de restauración..." Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,0,0,10"/>
+              <ProgressBar IsIndeterminate="True" Height="4" BorderThickness="0"
+                           Foreground="{DynamicResource Nur.Accent}" Background="{DynamicResource Nur.Bg.Input}"/>
+            </StackPanel>
           </StackPanel>
+
+          <StackPanel x:Name="WzMode" VerticalAlignment="Center" Visibility="Collapsed">
+            <TextBlock Text="¿Cómo querés optimizar?" Style="{DynamicResource Nur.PageTitle}"/>
+            <TextBlock x:Name="WzVersion" Style="{DynamicResource Nur.Subtitle}" Margin="0,2,0,22"/>
+            <Button x:Name="WzQuick" Style="{DynamicResource Nur.CardButton}">
+              <StackPanel>
+                <TextBlock Text="Modo rápido" Style="{DynamicResource Nur.Name}" FontSize="16"/>
+                <TextBlock x:Name="WzQuickDesc" Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,4,0,0"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="WzAdvanced" Style="{DynamicResource Nur.CardButton}" Margin="0,12,0,0">
+              <StackPanel>
+                <TextBlock Text="Modo avanzado" Style="{DynamicResource Nur.Name}" FontSize="16"/>
+                <TextBlock x:Name="WzAdvDesc" Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,4,0,0"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+
+          <StackPanel x:Name="WzProgress" VerticalAlignment="Center" Visibility="Collapsed">
+            <TextBlock x:Name="WzProgTitle" Style="{DynamicResource Nur.PageTitle}" TextWrapping="Wrap"/>
+            <ProgressBar x:Name="WzProgBar" Style="{DynamicResource Nur.Progress}" Margin="0,24,0,12"/>
+            <Grid>
+              <TextBlock x:Name="WzProgText" Style="{DynamicResource Nur.Desc}" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,0,80,0"/>
+              <TextBlock x:Name="WzProgCount" Style="{DynamicResource Nur.Desc}" FontSize="13" HorizontalAlignment="Right"/>
+            </Grid>
+          </StackPanel>
+
+          <Grid x:Name="WzOptional" Visibility="Collapsed" Margin="0,16,0,24">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <StackPanel Margin="0,0,0,14">
+              <TextBlock x:Name="WzOptTitle" Style="{DynamicResource Nur.PageTitle}"/>
+              <TextBlock x:Name="WzOptSub" Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,6,0,0"/>
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="WzOptList" Margin="0,0,8,0"/></ScrollViewer>
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+              <Button x:Name="WzOptSkip" Style="{DynamicResource Nur.Button}" Content="Omitir"/>
+              <Button x:Name="WzOptApply" Style="{DynamicResource Nur.Button.Primary}" Content="Aplicar seleccionados" Margin="10,0,0,0"/>
+            </StackPanel>
+          </Grid>
+
+          <StackPanel x:Name="WzEdge" VerticalAlignment="Center" Visibility="Collapsed">
+            <TextBlock Text="¿Querés quitar Microsoft Edge?" Style="{DynamicResource Nur.PageTitle}" TextWrapping="Wrap"/>
+            <TextBlock Style="{DynamicResource Nur.Desc}" FontSize="14" Margin="0,8,0,24"
+                       Text="Algunas funciones de Windows abren Edge: asegurate de tener otro navegador. Es el único ajuste de riesgo alto."/>
+            <Button x:Name="WzEdgeYes" Style="{DynamicResource Nur.Button.Danger}" Content="Quitar Edge" Padding="16,10"/>
+            <Button x:Name="WzEdgeNo" Style="{DynamicResource Nur.Button}" Content="No quitarlo" Margin="0,10,0,0" Padding="16,10"/>
+          </StackPanel>
+
+          <StackPanel x:Name="WzEdgeUpd" VerticalAlignment="Center" Visibility="Collapsed">
+            <TextBlock x:Name="WzEdgeUpdNote" Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,0,0,12" Visibility="Collapsed"
+                       Foreground="{DynamicResource Nur.Warning.Text}"/>
+            <TextBlock Text="¿Desactivar Edge sin desinstalarlo?" Style="{DynamicResource Nur.PageTitle}" TextWrapping="Wrap"/>
+            <TextBlock Style="{DynamicResource Nur.Desc}" FontSize="14" Margin="0,8,0,24"
+                       Text="Deja Edge instalado pero apagado: sin IA, sin segundo plano, sin promociones y sin actualizaciones."/>
+            <Button x:Name="WzEdgeUpdYes" Style="{DynamicResource Nur.Button.Primary}" Content="Desactivar Edge" Padding="16,10"/>
+            <Button x:Name="WzEdgeUpdNo" Style="{DynamicResource Nur.Button}" Content="Dejarlo como está" Margin="0,10,0,0" Padding="16,10"/>
+          </StackPanel>
+
+          <Grid x:Name="WzApps" Visibility="Collapsed" Margin="0,16,0,24">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <StackPanel Margin="0,0,0,14">
+              <TextBlock Text="Navegadores y programas" Style="{DynamicResource Nur.PageTitle}"/>
+              <TextBlock Style="{DynamicResource Nur.Desc}" FontSize="13" Margin="0,6,0,0"
+                         Text="Marcá lo que quieras instalar. Solo se muestra lo que todavía no tenés."/>
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="WzAppsList" Margin="0,0,8,0"/></ScrollViewer>
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+              <Button x:Name="WzAppsSkip" Style="{DynamicResource Nur.Button}" Content="Omitir"/>
+              <Button x:Name="WzAppsInstall" Style="{DynamicResource Nur.Button.Primary}" Content="Instalar seleccionados" Margin="10,0,0,0"/>
+            </StackPanel>
+          </Grid>
+
+          <StackPanel x:Name="WzDone" VerticalAlignment="Center" Visibility="Collapsed">
+            <TextBlock Text="Listo" Style="{DynamicResource Nur.PageTitle}"/>
+            <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto" Margin="0,10,0,24">
+              <TextBlock x:Name="WzDoneText" Style="{DynamicResource Nur.Desc}" FontSize="14"/>
+            </ScrollViewer>
+            <Button x:Name="WzDoneAdvanced" Style="{DynamicResource Nur.Button.Primary}" Content="Ir al modo avanzado" Padding="16,10"/>
+            <Button x:Name="WzDoneClose" Style="{DynamicResource Nur.Button}" Content="Cerrar" Margin="0,10,0,0" Padding="16,10"/>
+          </StackPanel>
+
         </Grid>
       </Grid>
     </Grid>
-  </Border>
+
+    <!-- Barra de título propia (arrastrable) -->
+    <Grid x:Name="TitleBar" VerticalAlignment="Top" Height="40" Background="Transparent" Panel.ZIndex="50">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,10,0" VerticalAlignment="Top">
+        <Button x:Name="BtnTheme" Style="{DynamicResource Nur.Caption}" Content="&#xE706;" ToolTip="Cambiar tema claro/oscuro" Margin="0,0,2,0"/>
+        <Button x:Name="BtnMin" Style="{DynamicResource Nur.Caption}" Content="&#xE921;"/>
+        <Button x:Name="BtnClose" Style="{DynamicResource Nur.Caption.Close}" Content="&#xE8BB;" Margin="2,0,0,0"/>
+      </StackPanel>
+    </Grid>
+
+    <!-- Sheet de confirmación -->
+    <Grid x:Name="NurSheetHost" Panel.ZIndex="100" Visibility="Collapsed" Focusable="True">
+      <Border Background="{DynamicResource Nur.Scrim}"/>
+      <Border x:Name="NurSheetCard" Style="{DynamicResource Nur.Card}" Background="{DynamicResource Nur.Bg.Solid}"
+              Width="400" Padding="26,24,26,22" HorizontalAlignment="Center" VerticalAlignment="Center"
+              RenderTransformOrigin="0.5,0.5">
+        <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
+        <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="8" Opacity="0.25"/></Border.Effect>
+        <StackPanel>
+          <TextBlock x:Name="NurSheetIcon" Text="&#xE7BA;" FontFamily="{DynamicResource Nur.Icons}" FontSize="30"
+                     Foreground="{DynamicResource Nur.Warning}" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="NurSheetTitle" FontSize="15" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"
+                     Foreground="{DynamicResource Nur.Text}" Margin="0,10,0,0"/>
+          <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto" Margin="0,8,0,18">
+            <TextBlock x:Name="NurSheetMessage" FontSize="12.5" TextAlignment="Center" TextWrapping="Wrap"
+                       Foreground="{DynamicResource Nur.Text2}"/>
+          </ScrollViewer>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Button x:Name="NurSheetCancel" Style="{DynamicResource Nur.Button}"/>
+            <Button x:Name="NurSheetConfirm" Grid.Column="2" Style="{DynamicResource Nur.Button.Primary}"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- Toast -->
+    <Border x:Name="NurToastHost" Panel.ZIndex="90" Style="{DynamicResource Nur.Card}" Background="{DynamicResource Nur.Bg.Solid}"
+            Padding="14,10" Margin="0,0,0,24" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Bottom" IsHitTestVisible="False">
+      <Border.RenderTransform><TranslateTransform Y="12"/></Border.RenderTransform>
+      <StackPanel Orientation="Horizontal">
+        <TextBlock x:Name="NurToastIcon" FontFamily="{DynamicResource Nur.Icons}" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0"/>
+        <TextBlock x:Name="NurToastText" FontSize="13" Foreground="{DynamicResource Nur.Text}" VerticalAlignment="Center"/>
+      </StackPanel>
+    </Border>
+  </Grid>
 </Window>
+
+'@
+
+$script:XamlControls = @'
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- ================= TOKENS ================= -->
+  <FontFamily x:Key="Nur.Font">Segoe UI Variable Text, Segoe UI</FontFamily>
+  <FontFamily x:Key="Nur.Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+  <CornerRadius x:Key="Nur.Radius.Card">12</CornerRadius>
+  <CornerRadius x:Key="Nur.Radius.Control">8</CornerRadius>
+  <CornerRadius x:Key="Nur.Radius.Pill">6</CornerRadius>
+
+  <!-- ================= TARJETA / FILA (alias GlassCard para UI.ps1) ================= -->
+  <Style x:Key="Nur.Card" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Nur.Bg.Card}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Nur.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="{StaticResource Nur.Radius.Card}"/>
+  </Style>
+  <Style x:Key="GlassCard" TargetType="Border" BasedOn="{StaticResource Nur.Card}"/>
+
+  <Style x:Key="Nur.Row" TargetType="Border">
+    <Setter Property="Padding" Value="16,12"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Nur.Border}"/>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Nur.Bg.Hover}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="Nur.PageTitle" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="26"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource Nur.Text}"/>
+  </Style>
+  <Style x:Key="Nur.Subtitle" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{DynamicResource Nur.Text2}"/>
+  </Style>
+  <Style x:Key="Nur.GroupTitle" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource Nur.Text2}"/>
+  </Style>
+  <Style x:Key="Nur.Name" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource Nur.Text}"/>
+  </Style>
+  <Style x:Key="Nur.Desc" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="Foreground" Value="{DynamicResource Nur.Text2}"/>
+  </Style>
+
+  <!-- ================= TOGGLE (alias Switch, sobre ToggleButton: conserva Click/IsChecked) ================= -->
+  <Style x:Key="Switch" TargetType="ToggleButton">
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Grid Width="42" Height="26" Background="Transparent">
+            <Border CornerRadius="13" Background="{DynamicResource Nur.Toggle.Off}"/>
+            <Border x:Name="TrackOn" CornerRadius="13" Background="{DynamicResource Nur.Accent}" Opacity="0"/>
+            <Ellipse x:Name="Thumb" Width="22" Height="22" Margin="2,0,0,0" HorizontalAlignment="Left" Fill="#FFFFFF">
+              <Ellipse.RenderTransform><TranslateTransform X="0"/></Ellipse.RenderTransform>
+              <Ellipse.Effect><DropShadowEffect BlurRadius="3" ShadowDepth="1" Opacity="0.3"/></Ellipse.Effect>
+            </Ellipse>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Thumb"
+                        Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="16" Duration="0:0:0.18">
+                      <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="TrackOn" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
+              <Trigger.ExitActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Thumb"
+                        Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.18">
+                      <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="TrackOn" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.4"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ================= BADGES DE RIESGO ================= -->
+  <Style x:Key="Nur.Badge" TargetType="Border">
+    <Setter Property="Padding" Value="8,3"/>
+    <Setter Property="CornerRadius" Value="{StaticResource Nur.Radius.Pill}"/>
+    <Setter Property="TextElement.FontSize" Value="11"/>
+    <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style x:Key="Nur.Badge.Low" TargetType="Border" BasedOn="{StaticResource Nur.Badge}">
+    <Setter Property="Background" Value="{DynamicResource Nur.Success.Soft}"/>
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Nur.Success.Text}"/>
+  </Style>
+  <Style x:Key="Nur.Badge.Medium" TargetType="Border" BasedOn="{StaticResource Nur.Badge}">
+    <Setter Property="Background" Value="{DynamicResource Nur.Warning.Soft}"/>
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Nur.Warning.Text}"/>
+  </Style>
+  <Style x:Key="Nur.Badge.High" TargetType="Border" BasedOn="{StaticResource Nur.Badge}">
+    <Setter Property="Background" Value="{DynamicResource Nur.Danger.Soft}"/>
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Nur.Danger.Text}"/>
+  </Style>
+
+  <!-- ================= SIDEBAR (pastilla de acento al seleccionar) ================= -->
+  <Style x:Key="Nur.SidebarItem" TargetType="RadioButton">
+    <Setter Property="Foreground" Value="{DynamicResource Nur.Text}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="Bd" CornerRadius="8" Padding="10,7" Margin="0,1" Background="Transparent">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource Nur.Icons}" FontSize="15"
+                         Width="26" VerticalAlignment="Center"/>
+              <ContentPresenter VerticalAlignment="Center"/>
+            </StackPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nur.Bg.Hover}"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nur.Accent}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Nur.Accent.Text}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ================= BOTONES (alias GlassButton) ================= -->
+  <Style x:Key="Nur.Button" TargetType="Button">
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{DynamicResource Nur.Text}"/>
+    <Setter Property="Background" Value="{DynamicResource Nur.Bg.Input}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Nur.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="16,7"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.85"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.7"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="GlassButton" TargetType="Button" BasedOn="{StaticResource Nur.Button}"/>
+  <Style x:Key="Nur.Button.Primary" TargetType="Button" BasedOn="{StaticResource Nur.Button}">
+    <Setter Property="Background" Value="{DynamicResource Nur.Accent}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Nur.Accent.Text}"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style x:Key="Nur.Button.Danger" TargetType="Button" BasedOn="{StaticResource Nur.Button}">
+    <Setter Property="Background" Value="{DynamicResource Nur.Danger}"/>
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+
+  <!-- Botón con forma de tarjeta (opciones grandes del asistente) -->
+  <Style x:Key="Nur.CardButton" TargetType="Button">
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd" Background="{DynamicResource Nur.Bg.Card}" BorderBrush="{DynamicResource Nur.Border}"
+                  BorderThickness="1" CornerRadius="12" Padding="20,16">
+            <ContentPresenter HorizontalAlignment="Stretch"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Nur.Accent}"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.8"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Botones de ventana (minimizar / cerrar) -->
+  <Style x:Key="Nur.Caption" TargetType="Button">
+    <Setter Property="Width" Value="40"/>
+    <Setter Property="Height" Value="28"/>
+    <Setter Property="Foreground" Value="{DynamicResource Nur.Text2}"/>
+    <Setter Property="FontFamily" Value="{StaticResource Nur.Icons}"/>
+    <Setter Property="FontSize" Value="10"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd" Background="Transparent" CornerRadius="6">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nur.Bg.Hover}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Nur.Caption.Close" TargetType="Button" BasedOn="{StaticResource Nur.Caption}">
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#FF3B30"/></Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- ================= INPUTS ================= -->
+  <Style x:Key="Nur.PlainTextBox" TargetType="TextBox">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Foreground" Value="{DynamicResource Nur.Text}"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource Nur.Text}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+
+  <Style x:Key="Nur.Progress" TargetType="ProgressBar">
+    <Setter Property="Height" Value="6"/>
+    <Setter Property="Minimum" Value="0"/>
+    <Setter Property="Maximum" Value="100"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid>
+            <Border x:Name="PART_Track" CornerRadius="3" Background="{DynamicResource Nur.Bg.Input}"/>
+            <Border x:Name="PART_Indicator" CornerRadius="3" Background="{DynamicResource Nur.Accent}" HorizontalAlignment="Left"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>
+
+'@
+
+$script:XamlLight = @'
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Fondos: con acrílico activo son semitransparentes; Nur.Bg.Solid es el respaldo opaco -->
+  <SolidColorBrush x:Key="Nur.Bg.Window"    Color="#D9F5F5F7"/>
+  <SolidColorBrush x:Key="Nur.Bg.Solid"     Color="#F5F5F7"/>
+  <SolidColorBrush x:Key="Nur.Bg.Sidebar"   Color="#99E6E6EA"/>
+  <SolidColorBrush x:Key="Nur.Bg.Card"      Color="#E6FFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Bg.Hover"     Color="#0F000000"/>
+  <SolidColorBrush x:Key="Nur.Bg.Input"     Color="#12000000"/>
+  <SolidColorBrush x:Key="Nur.Border"       Color="#17000000"/>
+  <SolidColorBrush x:Key="Nur.Text"         Color="#1D1D1F"/>
+  <SolidColorBrush x:Key="Nur.Text2"        Color="#6E6E73"/>
+  <SolidColorBrush x:Key="Nur.Accent"       Color="#007AFF"/>
+  <SolidColorBrush x:Key="Nur.Accent.Text"  Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Toggle.Off"   Color="#E3E3E6"/>
+  <SolidColorBrush x:Key="Nur.Success"      Color="#34C759"/>
+  <SolidColorBrush x:Key="Nur.Success.Text" Color="#248A3D"/>
+  <SolidColorBrush x:Key="Nur.Success.Soft" Color="#1F34C759"/>
+  <SolidColorBrush x:Key="Nur.Warning"      Color="#FF9500"/>
+  <SolidColorBrush x:Key="Nur.Warning.Text" Color="#B25000"/>
+  <SolidColorBrush x:Key="Nur.Warning.Soft" Color="#26FF9500"/>
+  <SolidColorBrush x:Key="Nur.Danger"       Color="#FF3B30"/>
+  <SolidColorBrush x:Key="Nur.Danger.Text"  Color="#D70015"/>
+  <SolidColorBrush x:Key="Nur.Danger.Soft"  Color="#1FFF3B30"/>
+  <SolidColorBrush x:Key="Nur.Scrim"        Color="#59000000"/>
+</ResourceDictionary>
+
+'@
+
+$script:XamlDark = @'
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="Nur.Bg.Window"    Color="#CC1C1C1E"/>
+  <SolidColorBrush x:Key="Nur.Bg.Solid"     Color="#1C1C1E"/>
+  <SolidColorBrush x:Key="Nur.Bg.Sidebar"   Color="#8C2A2A2D"/>
+  <SolidColorBrush x:Key="Nur.Bg.Card"      Color="#B32C2C2E"/>
+  <SolidColorBrush x:Key="Nur.Bg.Hover"     Color="#14FFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Bg.Input"     Color="#1FFFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Border"       Color="#1FFFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Text"         Color="#F5F5F7"/>
+  <SolidColorBrush x:Key="Nur.Text2"        Color="#A1A1A6"/>
+  <SolidColorBrush x:Key="Nur.Accent"       Color="#0A84FF"/>
+  <SolidColorBrush x:Key="Nur.Accent.Text"  Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Nur.Toggle.Off"   Color="#48484A"/>
+  <SolidColorBrush x:Key="Nur.Success"      Color="#30D158"/>
+  <SolidColorBrush x:Key="Nur.Success.Text" Color="#30D158"/>
+  <SolidColorBrush x:Key="Nur.Success.Soft" Color="#2630D158"/>
+  <SolidColorBrush x:Key="Nur.Warning"      Color="#FF9F0A"/>
+  <SolidColorBrush x:Key="Nur.Warning.Text" Color="#FF9F0A"/>
+  <SolidColorBrush x:Key="Nur.Warning.Soft" Color="#26FF9F0A"/>
+  <SolidColorBrush x:Key="Nur.Danger"       Color="#FF453A"/>
+  <SolidColorBrush x:Key="Nur.Danger.Text"  Color="#FF6961"/>
+  <SolidColorBrush x:Key="Nur.Danger.Soft"  Color="#26FF453A"/>
+  <SolidColorBrush x:Key="Nur.Scrim"        Color="#80000000"/>
+</ResourceDictionary>
 
 '@
 
@@ -2891,6 +3010,197 @@ function Disable-GameBarIntegration {
 }
 
 
+# ---------- Theme: sistema de diseño (estilo macOS), tema claro/oscuro, confirmación (sheet) y toasts ----------
+# Se concatena entre Core.ps1 y UI.ps1. Necesita $script:XamlControls / $script:XamlLight / $script:XamlDark (los define Build.ps1).
+
+$script:NurWindow      = $null
+$script:NurPalettes    = @{}
+$script:NurIsDark      = $true
+$script:NurSheetFrame  = $null
+$script:NurSheetResult = $false
+$script:NurToastTimer  = $null
+$script:ThemePrefFile  = Join-Path $script:AppDir 'theme.txt'     # solo guarda "Light" o "Dark"; el backup no se toca
+
+$script:NurRisk = @{
+    Bajo  = @{ Style = 'Nur.Badge.Low';    Icon = 0xE73E; Text = 'Riesgo bajo'  }
+    Medio = @{ Style = 'Nur.Badge.Medium'; Icon = 0xE7BA; Text = 'Riesgo medio' }
+    Alto  = @{ Style = 'Nur.Badge.High';   Icon = 0xEA39; Text = 'Riesgo alto'  }
+}
+$script:NurToastKinds = @{
+    Success = @{ Icon = 0xE73E; Brush = 'Nur.Success' }
+    Error   = @{ Icon = 0xEA39; Brush = 'Nur.Danger'  }
+    Info    = @{ Icon = 0xE946; Brush = 'Nur.Accent'  }
+    Restart = @{ Icon = 0xE72C; Brush = 'Nur.Warning' }
+}
+
+# ---------- Helpers de estilo ----------
+function Set-NurStyle {
+    param($Element, [string]$Key)
+    $Element.SetResourceReference([Windows.FrameworkElement]::StyleProperty, $Key)
+}
+
+# ---------- Temas ----------
+function Get-NurSystemTheme {
+    try {
+        $v = Get-ItemPropertyValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop
+        if ($v -eq 0) { 'Dark' } else { 'Light' }
+    } catch { 'Dark' }
+}
+
+function Set-NurTheme {
+    param(
+        [ValidateSet('Light', 'Dark', 'System')][string]$Mode = 'System',
+        [switch]$Save
+    )
+    $eff = if ($Mode -eq 'System') { Get-NurSystemTheme } else { $Mode }
+    $md = $script:NurWindow.Resources.MergedDictionaries
+    foreach ($p in $script:NurPalettes.Values) { [void]$md.Remove($p) }
+    [void]$md.Add($script:NurPalettes[$eff])
+    $script:NurIsDark = ($eff -eq 'Dark')
+    if ($Save) { try { Set-Content -Path $script:ThemePrefFile -Value $eff -Encoding ASCII } catch { } }
+
+    # Si la ventana ya existe en pantalla, actualizar también la barra de título y el acrílico
+    try {
+        $h = (New-Object System.Windows.Interop.WindowInteropHelper($script:NurWindow)).Handle
+        if ($h -ne [IntPtr]::Zero -and ('NurGlass' -as [type])) { [NurGlass]::SetDark($h, $script:NurIsDark) }
+    } catch { }
+}
+
+function Initialize-NurTheme {
+    param([Parameter(Mandatory)][System.Windows.Window]$Window)
+    $script:NurWindow = $Window
+    $script:NurPalettes = @{
+        Light = [Windows.Markup.XamlReader]::Parse($script:XamlLight)
+        Dark  = [Windows.Markup.XamlReader]::Parse($script:XamlDark)
+    }
+    [void]$Window.Resources.MergedDictionaries.Add([Windows.Markup.XamlReader]::Parse($script:XamlControls))
+
+    $mode = 'System'
+    try {
+        if (Test-Path $script:ThemePrefFile) {
+            $m = (Get-Content $script:ThemePrefFile -Raw).Trim()
+            if ($m -in 'Light', 'Dark') { $mode = $m }
+        }
+    } catch { }
+    Set-NurTheme -Mode $mode
+
+    $btn = $Window.FindName('BtnTheme')
+    if ($btn) {
+        $btn.Add_Click({ Set-NurTheme -Mode $(if ($script:NurIsDark) { 'Light' } else { 'Dark' }) -Save })
+    }
+
+    # Sheet: los handlers se enganchan una sola vez
+    $Window.FindName('NurSheetCancel').Add_Click({  Close-NurSheet $false })
+    $Window.FindName('NurSheetConfirm').Add_Click({ Close-NurSheet $true })
+    $Window.FindName('NurSheetHost').Add_PreviewKeyDown({
+        param($s, $e)
+        if ($e.Key -eq 'Escape') { Close-NurSheet $false; $e.Handled = $true }
+    })
+}
+
+# ---------- Animación ----------
+function Start-NurAnim {
+    param($Target, $Property, [double]$From, [double]$To, [int]$Ms = 180)
+    $a = [Windows.Media.Animation.DoubleAnimation]::new($From, $To, [Windows.Duration]::new([TimeSpan]::FromMilliseconds($Ms)))
+    $e = New-Object Windows.Media.Animation.CubicEase
+    $e.EasingMode = 'EaseOut'
+    $a.EasingFunction = $e
+    $Target.BeginAnimation($Property, $a)
+}
+
+# ---------- Sheet de confirmación (bloqueante: devuelve $true / $false) ----------
+function Close-NurSheet {
+    param([bool]$Result)
+    $script:NurSheetResult = $Result
+    $script:NurWindow.FindName('NurSheetHost').Visibility = 'Collapsed'
+    if ($script:NurSheetFrame) { $script:NurSheetFrame.Continue = $false }
+}
+
+function Show-NurConfirm {
+    param(
+        [Parameter(Mandatory)][string]$Title,
+        [Parameter(Mandatory)][string]$Message,
+        [string]$ConfirmText = 'Continuar',
+        [string]$CancelText  = 'Cancelar',
+        [switch]$Destructive
+    )
+    $w = $script:NurWindow
+    $w.FindName('NurSheetTitle').Text     = $Title
+    $w.FindName('NurSheetMessage').Text   = $Message
+    $w.FindName('NurSheetCancel').Content = $CancelText
+    $ok = $w.FindName('NurSheetConfirm')
+    $ok.Content = $ConfirmText
+    Set-NurStyle $ok $(if ($Destructive) { 'Nur.Button.Danger' } else { 'Nur.Button.Primary' })
+    $icon = $w.FindName('NurSheetIcon')
+    $icon.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, $(if ($Destructive) { 'Nur.Danger' } else { 'Nur.Warning' }))
+
+    $overlay = $w.FindName('NurSheetHost')
+    $overlay.Visibility = 'Visible'
+    [void]$overlay.Focus()
+    Start-NurAnim $overlay ([Windows.UIElement]::OpacityProperty) 0 1
+    $tr = $w.FindName('NurSheetCard').RenderTransform
+    Start-NurAnim $tr ([Windows.Media.ScaleTransform]::ScaleXProperty) 0.96 1
+    Start-NurAnim $tr ([Windows.Media.ScaleTransform]::ScaleYProperty) 0.96 1
+
+    $script:NurSheetFrame = New-Object Windows.Threading.DispatcherFrame
+    [Windows.Threading.Dispatcher]::PushFrame($script:NurSheetFrame)
+    $script:NurSheetFrame = $null
+    return $script:NurSheetResult
+}
+
+# ---------- Toast ----------
+function Show-NurToast {
+    param(
+        [Parameter(Mandatory)][string]$Message,
+        [ValidateSet('Success', 'Error', 'Info', 'Restart')][string]$Kind = 'Info',
+        [int]$Seconds = 3
+    )
+    $w = $script:NurWindow
+    $toast = $w.FindName('NurToastHost')
+    $k = $script:NurToastKinds[$Kind]
+    $w.FindName('NurToastText').Text = $Message
+    $icon = $w.FindName('NurToastIcon')
+    $icon.Text = [string][char]$k.Icon
+    $icon.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, $k.Brush)
+
+    Start-NurAnim $toast ([Windows.UIElement]::OpacityProperty) 0 1
+    Start-NurAnim $toast.RenderTransform ([Windows.Media.TranslateTransform]::YProperty) 12 0
+
+    if ($script:NurToastTimer) { $script:NurToastTimer.Stop() }
+    $t = New-Object Windows.Threading.DispatcherTimer
+    $t.Interval = [TimeSpan]::FromSeconds($Seconds)
+    $t.Add_Tick({
+        $script:NurToastTimer.Stop()
+        Start-NurAnim $script:NurWindow.FindName('NurToastHost') ([Windows.UIElement]::OpacityProperty) 1 0 220
+    })
+    $script:NurToastTimer = $t
+    $t.Start()
+}
+
+# ---------- Badge de riesgo (ícono + texto + color semántico). Devuelve $null si el nivel no se conoce ----------
+function New-NurRiskBadge {
+    param([string]$Level)
+    if (-not $Level) { return $null }
+    $m = $script:NurRisk[$Level.Trim()]
+    if (-not $m) { return $null }
+    $b = New-Object Windows.Controls.Border
+    Set-NurStyle $b $m.Style
+    $sp = New-Object Windows.Controls.StackPanel
+    $sp.Orientation = 'Horizontal'
+    $ico = New-Object Windows.Controls.TextBlock
+    $ico.Text = [string][char]$m.Icon
+    $ico.SetResourceReference([Windows.Controls.TextBlock]::FontFamilyProperty, 'Nur.Icons')
+    $ico.Margin = [Windows.Thickness]::new(0, 1, 5, 0)
+    $ico.VerticalAlignment = 'Center'
+    $txt = New-Object Windows.Controls.TextBlock
+    $txt.Text = $m.Text
+    [void]$sp.Children.Add($ico)
+    [void]$sp.Children.Add($txt)
+    $b.Child = $sp
+    return $b
+}
+
+
 # ---------- UI: layout tipo Winhance con estilo glassmorphism ----------
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 
@@ -2906,9 +3216,15 @@ public static class NurGlass {
     static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
     [DllImport("dwmapi.dll")]
     static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS m);
-    public static bool Enable(IntPtr hwnd) {
+    public static void SetDark(IntPtr hwnd, bool isDark) {
         try {
-            int dark = 1;   DwmSetWindowAttribute(hwnd, 20, ref dark, 4);   // modo oscuro
+            int dark = isDark ? 1 : 0;  DwmSetWindowAttribute(hwnd, 20, ref dark, 4);   // modo oscuro / claro
+            int acrylic = 3;            DwmSetWindowAttribute(hwnd, 38, ref acrylic, 4);
+        } catch { }
+    }
+    public static bool Enable(IntPtr hwnd, bool isDark) {
+        try {
+            int dark = isDark ? 1 : 0;   DwmSetWindowAttribute(hwnd, 20, ref dark, 4);   // modo oscuro / claro
             int round = 2;  DwmSetWindowAttribute(hwnd, 33, ref round, 4);  // esquinas redondeadas
             MARGINS m = new MARGINS(); m.L = -1; m.R = -1; m.T = -1; m.B = -1;
             DwmExtendFrameIntoClientArea(hwnd, ref m);
@@ -2973,6 +3289,7 @@ try { [void][NurShell]::SetCurrentProcessExplicitAppUserModelID('MatiRivoira.Nur
 
 $reader = New-Object System.Xml.XmlNodeReader ([xml]$script:Xaml)
 $script:window = [Windows.Markup.XamlReader]::Load($reader)
+Initialize-NurTheme -Window $script:window     # Theme.ps1: estilos + paleta clara/oscura
 try { $script:window.Icon = New-AppIcon } catch { }
 
 $script:Tint         = $script:window.FindName('Tint')
@@ -3042,55 +3359,38 @@ function Show-Page([string]$Name) {
 
 function New-TweakRow($Tweak, [bool]$ShowSeparator) {
     $grid = New-Object Windows.Controls.Grid
-    $c1 = New-Object Windows.Controls.ColumnDefinition
-    $c1.Width = [Windows.GridLength]::new(1, [Windows.GridUnitType]::Star)
-    $c2 = New-Object Windows.Controls.ColumnDefinition
-    $c2.Width = [Windows.GridLength]::Auto
-    [void]$grid.ColumnDefinitions.Add($c1)
-    [void]$grid.ColumnDefinitions.Add($c2)
+    foreach ($w in @([Windows.GridLength]::new(1, [Windows.GridUnitType]::Star), [Windows.GridLength]::Auto, [Windows.GridLength]::Auto)) {
+        $c = New-Object Windows.Controls.ColumnDefinition
+        $c.Width = $w
+        [void]$grid.ColumnDefinitions.Add($c)
+    }
 
     $left = New-Object Windows.Controls.StackPanel
-
+    $left.VerticalAlignment = 'Center'
     $name = New-Object Windows.Controls.TextBlock
     $name.Text = $Tweak.Name
-    $name.FontSize = 14
-    $name.FontWeight = [Windows.FontWeights]::SemiBold
-    $name.Foreground = [Windows.Media.Brushes]::White
-
+    Set-NurStyle $name 'Nur.Name'
     $desc = New-Object Windows.Controls.TextBlock
     $desc.Text = $Tweak.Description
-    $desc.TextWrapping = 'Wrap'
-    $desc.FontSize = 12
-    $desc.Foreground = Get-Brush '#B3FFFFFF'
+    Set-NurStyle $desc 'Nur.Desc'
     $desc.Margin = [Windows.Thickness]::new(0, 3, 0, 0)
-
-    switch ($Tweak.Risk) {
-        'Bajo'  { $chipBg = '#1AFFFFFF'; $chipFg = '#FFD0D0D0' }
-        'Medio' { $chipBg = '#33D9A441'; $chipFg = '#FFEBC66E' }
-        default { $chipBg = '#33E05555'; $chipFg = '#FFF29A9A' }
-    }
-    $chip = New-Object Windows.Controls.Border
-    $chip.CornerRadius = [Windows.CornerRadius]::new(8)
-    $chip.Padding = [Windows.Thickness]::new(8, 2, 8, 2)
-    $chip.Margin = [Windows.Thickness]::new(0, 8, 0, 0)
-    $chip.HorizontalAlignment = 'Left'
-    $chip.Background = Get-Brush $chipBg
-    $chip.BorderBrush = Get-Brush '#33FFFFFF'
-    $chip.BorderThickness = [Windows.Thickness]::new(1)
-    $chipText = New-Object Windows.Controls.TextBlock
-    $chipText.Text = "Riesgo $($Tweak.Risk)"
-    $chipText.FontSize = 11
-    $chipText.Foreground = Get-Brush $chipFg
-    $chip.Child = $chipText
-
     [void]$left.Children.Add($name)
     [void]$left.Children.Add($desc)
-    [void]$left.Children.Add($chip)
+    [void]$grid.Children.Add($left)
+
+    # Badge de riesgo (ícono + texto + color), en su propia columna junto al interruptor
+    $badge = New-NurRiskBadge $Tweak.Risk
+    if ($badge) {
+        $badge.VerticalAlignment = 'Center'
+        $badge.Margin = [Windows.Thickness]::new(16, 0, 0, 0)
+        [Windows.Controls.Grid]::SetColumn($badge, 1)
+        [void]$grid.Children.Add($badge)
+    }
 
     if ($Tweak.Kind -eq 'action') {
         # Acción de un solo uso: botón en lugar de interruptor
         $sw = New-Object Windows.Controls.Button
-        $sw.Style = $script:window.FindResource('GlassButton')
+        Set-NurStyle $sw 'Nur.Button'
         $sw.Content = 'Ejecutar'
         $sw.MinWidth = 100
         $sw.VerticalAlignment = 'Center'
@@ -3099,9 +3399,9 @@ function New-TweakRow($Tweak, [bool]$ShowSeparator) {
         $sw.Add_Click({
             param($sender, $e)
             $t = $sender.Tag
-            if ($t.Confirm) {
-                $ans = [Windows.MessageBox]::Show($t.Confirm, 'NurOptimizador', 'YesNo', 'Question')
-                if ($ans -ne 'Yes') { return }
+            if ($t.Confirm -or $t.Risk -eq 'Alto') {
+                $msg = if ($t.Confirm) { $t.Confirm } else { $t.Description }
+                if (-not (Show-NurConfirm -Title $t.Name -Message $msg -ConfirmText 'Continuar' -Destructive:($t.Risk -eq 'Alto'))) { return }
             }
             $sender.IsEnabled = $false
             $sender.Content = 'Trabajando...'
@@ -3110,11 +3410,13 @@ function New-TweakRow($Tweak, [bool]$ShowSeparator) {
             $ok = [bool]($res | Select-Object -Last 1)
             $sender.Content = if ($ok) { 'Hecho' } else { 'Reintentar' }
             $sender.IsEnabled = $true
+            if ($ok) { Show-NurToast -Message "Hecho: $($t.Name)" -Kind Success }
+            else     { Show-NurToast -Message "No se pudo: $($t.Name). Mirá el Registro." -Kind Error -Seconds 5 }
         })
     }
     else {
         $sw = New-Object Windows.Controls.Primitives.ToggleButton
-        $sw.Style = $script:window.FindResource('Switch')
+        Set-NurStyle $sw 'Switch'
         $sw.VerticalAlignment = 'Center'
         $sw.Margin = [Windows.Thickness]::new(20, 0, 0, 0)
         $sw.Tag = $Tweak
@@ -3125,28 +3427,43 @@ function New-TweakRow($Tweak, [bool]$ShowSeparator) {
             param($sender, $e)
             $t = $sender.Tag
             $want = [bool]$sender.IsChecked
+            $sender.IsEnabled = $false          # feedback inmediato mientras se aplica
+            Update-UI
             $res = if ($want) { Invoke-Tweak -Tweak $t } else { Invoke-Tweak -Tweak $t -Undo }
             $ok = [bool]($res | Select-Object -Last 1)
-            if (-not $ok) { $sender.IsChecked = -not $want }   # volver atrás si falló
-            elseif ($t.SignOutHint) {
-                $ans = [Windows.MessageBox]::Show("Para que se vea bien este cambio a veces hace falta cerrar sesión (o reiniciar).`n`n¿Cerrar sesión ahora?", 'NurOptimizador', 'YesNo', 'Question')
-                if ($ans -eq 'Yes') { shutdown.exe /l }
+            $sender.IsEnabled = $true
+            if (-not $ok) {
+                $sender.IsChecked = -not $want   # volver atrás si falló
+                Show-NurToast -Message "No se pudo cambiar: $($t.Name). Mirá el Registro." -Kind Error -Seconds 5
+            }
+            else {
+                Show-NurToast -Message $(if ($want) { "Aplicado: $($t.Name)" } else { "Revertido: $($t.Name)" }) -Kind Success
+                if ($t.SignOutHint) {
+                    if (Show-NurConfirm -Title 'Falta cerrar sesión' -Message 'Para que se vea bien este cambio a veces hace falta cerrar sesión (o reiniciar).' -ConfirmText 'Cerrar sesión' -CancelText 'Más tarde') { shutdown.exe /l }
+                }
             }
         })
     }
 
     $script:Controls[$Tweak.Id] = $sw
-    [Windows.Controls.Grid]::SetColumn($sw, 1)
-    [void]$grid.Children.Add($left)
+    [Windows.Controls.Grid]::SetColumn($sw, 2)
     [void]$grid.Children.Add($sw)
 
     $row = New-Object Windows.Controls.Border
-    $row.Padding = [Windows.Thickness]::new(20, 14, 20, 14)
-    if ($ShowSeparator) {
-        $row.BorderThickness = [Windows.Thickness]::new(0, 0, 0, 1)
-        $row.BorderBrush = Get-Brush '#1AFFFFFF'
-    }
+    Set-NurStyle $row 'Nur.Row'
+    $row.Padding = [Windows.Thickness]::new(18, 14, 18, 14)
+    if ($ShowSeparator) { $row.BorderThickness = [Windows.Thickness]::new(0, 0, 0, 1) }   # el color sale del tema
     $row.Child = $grid
+    $row.Tag = $sw
+    # Toda la fila es clicable para los interruptores (las acciones piden clic explícito en el botón)
+    $row.Add_MouseLeftButtonUp({
+        param($s, $e)
+        $c = $s.Tag
+        if ($c -is [Windows.Controls.Primitives.ToggleButton] -and $c.IsEnabled -and -not $c.IsMouseOver) {
+            $c.IsChecked = -not [bool]$c.IsChecked
+            $c.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent))
+        }
+    })
     return $row
 }
 
@@ -3159,10 +3476,8 @@ foreach ($group in ($script:Tweaks | Group-Object Category)) {
 
     $title = New-Object Windows.Controls.TextBlock
     $title.Text = $group.Name
-    $title.FontSize = 16
-    $title.FontWeight = [Windows.FontWeights]::SemiBold
-    $title.Foreground = [Windows.Media.Brushes]::White
-    $title.Margin = [Windows.Thickness]::new(6, 0, 0, 8)
+    Set-NurStyle $title 'Nur.GroupTitle'
+    $title.Margin = [Windows.Thickness]::new(16, 0, 0, 8)
 
     $card = New-Object Windows.Controls.Border
     $card.Style = $script:window.FindResource('GlassCard')
@@ -3232,10 +3547,10 @@ $script:window.Add_SourceInitialized({
         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($script:window)).Handle
         $src = [System.Windows.Interop.HwndSource]::FromHwnd($hwnd)
         $src.CompositionTarget.BackgroundColor = [System.Windows.Media.Colors]::Transparent
-        $ok = [NurGlass]::Enable($hwnd)
+        $ok = [NurGlass]::Enable($hwnd, $script:NurIsDark)
     }
     if (-not $ok) {
-        $script:Tint.Background = $script:window.FindResource('FallbackBg')
+        $script:Tint.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Nur.Bg.Solid')
         Write-Log 'Acrílico no disponible en esta versión de Windows: usando fondo de respaldo.'
     }
 })
@@ -3342,30 +3657,26 @@ function Show-Done {
 
 function New-OptionRow($Tweak, [bool]$ShowSeparator) {
     $grid = New-Object Windows.Controls.Grid
-    $c1 = New-Object Windows.Controls.ColumnDefinition
-    $c1.Width = [Windows.GridLength]::new(1, [Windows.GridUnitType]::Star)
-    $c2 = New-Object Windows.Controls.ColumnDefinition
-    $c2.Width = [Windows.GridLength]::Auto
-    [void]$grid.ColumnDefinitions.Add($c1)
-    [void]$grid.ColumnDefinitions.Add($c2)
+    foreach ($w in @([Windows.GridLength]::new(1, [Windows.GridUnitType]::Star), [Windows.GridLength]::Auto)) {
+        $c = New-Object Windows.Controls.ColumnDefinition
+        $c.Width = $w
+        [void]$grid.ColumnDefinitions.Add($c)
+    }
 
     $left = New-Object Windows.Controls.StackPanel
+    $left.VerticalAlignment = 'Center'
     $name = New-Object Windows.Controls.TextBlock
     $name.Text = $Tweak.Name
-    $name.FontSize = 14
-    $name.FontWeight = [Windows.FontWeights]::SemiBold
-    $name.Foreground = [Windows.Media.Brushes]::White
+    Set-NurStyle $name 'Nur.Name'
     $desc = New-Object Windows.Controls.TextBlock
     $desc.Text = $Tweak.Description
-    $desc.TextWrapping = 'Wrap'
-    $desc.FontSize = 12
-    $desc.Foreground = Get-Brush '#B3FFFFFF'
+    Set-NurStyle $desc 'Nur.Desc'
     $desc.Margin = [Windows.Thickness]::new(0, 3, 0, 0)
     [void]$left.Children.Add($name)
     [void]$left.Children.Add($desc)
 
     $sw = New-Object Windows.Controls.Primitives.ToggleButton
-    $sw.Style = $script:window.FindResource('Switch')
+    Set-NurStyle $sw 'Switch'
     $sw.VerticalAlignment = 'Center'
     $sw.Margin = [Windows.Thickness]::new(20, 0, 0, 0)
     $sw.Tag = $Tweak
@@ -3376,13 +3687,15 @@ function New-OptionRow($Tweak, [bool]$ShowSeparator) {
     [void]$grid.Children.Add($sw)
 
     $row = New-Object Windows.Controls.Border
+    Set-NurStyle $row 'Nur.Row'
     $row.Padding = [Windows.Thickness]::new(18, 12, 18, 12)
-    if ($ShowSeparator) {
-        $row.BorderThickness = [Windows.Thickness]::new(0, 0, 0, 1)
-        $row.BorderBrush = Get-Brush '#1AFFFFFF'
-    }
+    if ($ShowSeparator) { $row.BorderThickness = [Windows.Thickness]::new(0, 0, 0, 1) }
     $row.Child = $grid
     $row.Tag = $sw          # para poder leer el interruptor desde la fila
+    $row.Add_MouseLeftButtonUp({
+        param($s, $e)
+        if (-not $s.Tag.IsMouseOver) { $s.Tag.IsChecked = -not [bool]$s.Tag.IsChecked }
+    })
     return $row
 }
 
@@ -3404,10 +3717,8 @@ function Show-OptionalPage([string]$Stage) {
     foreach ($g in ($opt | Group-Object OptionalGroup)) {
         $title = New-Object Windows.Controls.TextBlock
         $title.Text = $g.Name
-        $title.FontSize = 15
-        $title.FontWeight = [Windows.FontWeights]::SemiBold
-        $title.Foreground = [Windows.Media.Brushes]::White
-        $title.Margin = [Windows.Thickness]::new(4, 8, 0, 6)
+        Set-NurStyle $title 'Nur.GroupTitle'
+        $title.Margin = [Windows.Thickness]::new(16, 8, 0, 6)
         [void]$script:WzOptList.Children.Add($title)
 
         $card = New-Object Windows.Controls.Border
@@ -3444,10 +3755,8 @@ function Show-AppsPage {
         if ($apps.Count -eq 0) { continue }
         $title = New-Object Windows.Controls.TextBlock
         $title.Text = $grp
-        $title.FontSize = 15
-        $title.FontWeight = [Windows.FontWeights]::SemiBold
-        $title.Foreground = [Windows.Media.Brushes]::White
-        $title.Margin = [Windows.Thickness]::new(4, 8, 0, 6)
+        Set-NurStyle $title 'Nur.GroupTitle'
+        $title.Margin = [Windows.Thickness]::new(16, 8, 0, 6)
         [void]$script:WzAppsList.Children.Add($title)
 
         $card = New-Object Windows.Controls.Border
@@ -3491,8 +3800,7 @@ function Start-QuickMode {
            "  - Desanclar todo de la barra de tareas y del menú Inicio, y quitar Widgets`n" +
            "  - Desactivar servicios como Escritorio remoto, zona móvil y administración de radio (modo avión)`n`n" +
            "Casi todo se puede revertir desde el modo avanzado, pero quitar apps y OneDrive no.`n`n¿Continuar?"
-    $ans = [Windows.MessageBox]::Show($msg, 'NurOptimizador', 'YesNo', 'Question')
-    if ($ans -ne 'Yes') { return }
+    if (-not (Show-NurConfirm -Title 'Modo rápido' -Message $msg -ConfirmText 'Aplicar')) { return }
     $script:WzProgTitle.Text = 'Optimizando tu PC...'
     Show-WizardPage 'Progress'
     Update-UI
@@ -3722,7 +4030,7 @@ $script:window.FindName('CmdHeading').Text = [string]$script:CommandsTab.Pregunt
 $script:window.FindName('CmdIntro').Text   = [string]$script:CommandsTab.Texto
 $script:window.FindName('CmdRun').Content  = [string]$script:CommandsTab.BotonEjecutar
 $script:window.FindName('CmdRun').Add_Click({ Invoke-SelectedCommands })
-Show-Commands
+# Show-Commands   (desactivado: New-CommandRow no existe y la lista queda oculta)
 
 # Versión visible: debajo del nombre (barra lateral y pantalla de inicio) y en el Registro
 function Set-AppText([string]$Name, [string]$Text) {
