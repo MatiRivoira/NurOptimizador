@@ -419,11 +419,11 @@
               </StackPanel>
 
               <StackPanel x:Name="WzEdgeUpd" Visibility="Collapsed">
-                <TextBlock Text="Actualizaciones de Edge" FontSize="28" FontWeight="SemiBold"/>
+                <TextBlock Text="Desactivar Edge" FontSize="28" FontWeight="SemiBold"/>
                 <TextBlock x:Name="WzEdgeUpdNote" TextWrapping="Wrap" Foreground="#FFEBC66E" FontSize="13" Margin="0,10,0,0"/>
-                <TextBlock Text="¿Querés desactivar los servicios y tareas de actualización de Edge?" TextWrapping="Wrap" Foreground="#CCFFFFFF" FontSize="15" Margin="0,10,0,10"/>
+                <TextBlock Text="¿Querés desactivar Edge (IA, promos, segundo plano, telemetría y actualizaciones) sin desinstalarlo?" TextWrapping="Wrap" Foreground="#CCFFFFFF" FontSize="15" Margin="0,10,0,10"/>
                 <TextBlock TextWrapping="Wrap" Foreground="#99FFFFFF" FontSize="12.5" Margin="0,0,0,24"
-                           Text="Edge dejará de actualizarse solo y puede quedar con fallas de seguridad sin corregir. Solo conviene si no lo usás."/>
+                           Text="Edge queda instalado pero apagado, y dejará de actualizarse solo: puede quedar con fallas de seguridad sin corregir. Solo conviene si no lo usás."/>
                 <StackPanel Orientation="Horizontal">
                   <Button x:Name="WzEdgeUpdYes" Style="{StaticResource GlassButton}" Content="Sí, desactivar" MinWidth="170" Margin="0,0,12,0"/>
                   <Button x:Name="WzEdgeUpdNo" Style="{StaticResource GlassButton}" Content="No, dejarlas" MinWidth="170"/>

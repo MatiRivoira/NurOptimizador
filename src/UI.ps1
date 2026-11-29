@@ -655,10 +655,10 @@ $script:window.FindName('WzEdgeNo').Add_Click({
     Show-WizardPage 'EdgeUpd'
 })
 $script:window.FindName('WzEdgeUpdYes').Add_Click({
-    $script:WzProgTitle.Text = 'Desactivando las actualizaciones de Edge...'
+    $script:WzProgTitle.Text = 'Desactivando Microsoft Edge...'
     Show-WizardPage 'Progress'
     Update-UI
-    Start-Batch @('DisableEdgeUpdate')
+    Start-Batch @('DisableEdge')
     Show-Done
 })
 $script:window.FindName('WzEdgeUpdNo').Add_Click({ Show-Done })
