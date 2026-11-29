@@ -1,5 +1,5 @@
 # ---------- Core: lógica de tweaks con snapshot + undo ----------
-$script:AppDir     = Join-Path $env:LOCALAPPDATA 'MiOptimizador'
+$script:AppDir     = Join-Path $env:LOCALAPPDATA 'NurOptimizador'
 $script:BackupFile = Join-Path $script:AppDir 'backup.clixml'
 $script:LogBox     = $null
 $script:UiReady    = $false
@@ -30,7 +30,7 @@ $script:AppVersion = '1.4.1'   # se sube con cada cambio, así se ve si la app s
 $script:CommandsTab = @{
     Menu          = 'Activar Windows'
     Titulo        = 'Activación de Windows'
-    Subtitulo     = 'Gestioná y completá la activación de tu sistema en un solo clic'
+    Subtitulo     = ''
     Pregunta      = '¿Querés activar Windows ahora?'
     Texto         = "Este proceso configura la licencia correspondiente y verifica la activación del sistema de forma automática."
     BotonEjecutar = 'Activar Windows'

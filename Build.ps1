@@ -10,7 +10,7 @@ $core = Get-Content "$root\src\Core.ps1" -Raw -Encoding UTF8
 $ui   = Get-Content "$root\src\UI.ps1"   -Raw -Encoding UTF8
 
 $header = @'
-# NurOptimizador - generado por Build.ps1, no editar a mano
+# Mi Optimizador - generado por Build.ps1, no editar a mano
 $ScriptUrl = 'https://raw.githubusercontent.com/MatiRivoira/NurOptimizador/main/dist/optimizer.ps1'
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
