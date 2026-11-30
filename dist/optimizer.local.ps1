@@ -4416,7 +4416,7 @@ function Invoke-BatchCore([string[]]$Ids) {
         if (-not $t) { continue }
         $script:WzProgBar.Value  = [math]::Round(100 * $i / $total)
         $script:WzProgText.Text  = $t.Name
-        $script:WzProgCount.Text = "$($i + 1) de $total"
+        $script:WzProgCount.Text = "$i de $total"   # terminados: el actual todavía no cuenta
         Update-UI
         $res = if ($t.Kind -eq 'action') { Invoke-Action -Tweak $t } else { Invoke-Tweak -Tweak $t }
         if ([bool]($res | Select-Object -Last 1)) {
@@ -4426,9 +4426,13 @@ function Invoke-BatchCore([string[]]$Ids) {
         }
         else { [void]$script:BatchFail.Add($t.Name) }
         $i++
+        $script:WzProgBar.Value  = [math]::Round(100 * $i / $total)
+        $script:WzProgCount.Text = "$i de $total"   # recién ahora el ajuste cuenta como hecho
+        Update-UI
     }
     $script:Dirty = $true
     $script:WzProgBar.Value = 100
+    $script:WzProgCount.Text = "$total de $total"
     $script:WzProgText.Text = 'Terminando...'
     Update-UI
 }
@@ -4665,14 +4669,18 @@ function Start-AppInstalls($Apps) {
     foreach ($a in $Apps) {
         $script:WzProgBar.Value  = [math]::Round(100 * $n / $total)
         $script:WzProgText.Text  = "Instalando $($a.Name)..."
-        $script:WzProgCount.Text = "$($n + 1) de $total"
+        $script:WzProgCount.Text = "$n de $total"   # terminados: el actual todavía no cuenta
         Update-UI
         $res = Install-App $a
         if ([bool]($res | Select-Object -Last 1)) { [void]$script:InstalledNames.Add($a.Name) }
         else { [void]$script:BatchFail.Add("Instalar $($a.Name)") }
         $n++
+        $script:WzProgBar.Value  = [math]::Round(100 * $n / $total)
+        $script:WzProgCount.Text = "$n de $total"   # recién ahora la instalación cuenta como hecha
+        Update-UI
     }
     $script:WzProgBar.Value = 100
+    $script:WzProgCount.Text = "$total de $total"
     Update-UI
 }
 
