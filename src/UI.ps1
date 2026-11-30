@@ -492,6 +492,7 @@ function Update-ActivateStatus {
 # ==========================================================================================
 
 function Show-Done {
+    Remove-WingetSourcePackage   # fin del modo rápido: si se usó winget (programas, Edge, OneDrive), se quita lo que dejó
     [void](Update-ActivateStatus)
     Show-WizardPage 'Activate'
 }
@@ -981,3 +982,6 @@ $script:UiReady = $true
 Show-Page 'Optimizar'
 Write-Log 'Listo. Cada interruptor aplica o revierte el ajuste al instante.'
 [void]$script:window.ShowDialog()
+# Red de seguridad al cerrar la app (cubre el modo avanzado y cualquier camino que no pase por Show-Done)
+$script:UiReady = $false
+Remove-WingetSourcePackage

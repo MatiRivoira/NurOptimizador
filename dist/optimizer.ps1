@@ -2764,7 +2764,7 @@ $script:AppDir     = Join-Path $env:LOCALAPPDATA 'NurOptimizador'
 $script:BackupFile = Join-Path $script:AppDir 'backup.clixml'
 $script:LogBox     = $null
 $script:UiReady    = $false
-$script:AppVersion = '2.1'   # se sube con cada cambio, así se ve si la app se actualizó
+$script:AppVersion = '2.2'   # se sube con cada cambio, así se ve si la app se actualizó
 
 # =====================================================================================================
 #  ZONA EDITABLE: PESTAÑA "COMANDOS"
@@ -3111,7 +3111,8 @@ function Remove-OneDrive {
     }
     elseif (Test-WingetWorks) {
         Write-Log '  Desinstalando OneDrive con winget...'
-        winget uninstall --id Microsoft.OneDrive --silent --accept-source-agreements | Out-Null
+        Invoke-Winget uninstall --id Microsoft.OneDrive --silent --accept-source-agreements | Out-Null
+        Remove-WingetSourcePackage
     }
     else {
         throw 'No se encontró el desinstalador de OneDrive.'
@@ -3386,8 +3387,9 @@ function Restore-Widgets {
     try { Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name TaskbarDa -Type DWord -Value 1 -ErrorAction Stop } catch { }
     if (Test-WingetWorks) {
         Write-Log '  Reinstalando Widgets (Windows Web Experience Pack)...'
-        winget install --id 9MSSGKG348SP --source msstore --silent --accept-package-agreements --accept-source-agreements | Out-Null
+        Invoke-Winget install --id 9MSSGKG348SP --source msstore --silent --accept-package-agreements --accept-source-agreements | Out-Null
         if ($LASTEXITCODE -ne 0) { Write-Log '  No se pudo reinstalar solo: instalá "Windows Web Experience Pack" desde la Microsoft Store.' }
+        Remove-WingetSourcePackage
     }
     else { Write-Log '  Para recuperar Widgets, instalá "Windows Web Experience Pack" desde la Microsoft Store.' }
 }
@@ -3516,7 +3518,8 @@ function Remove-EdgeCore {
                 [void](Invoke-EdgeSetup)
                 if ((Test-EdgeInstalled) -and (Test-WingetWorks)) {
                     Write-Log '    Probando también con winget...'
-                    winget uninstall --id Microsoft.Edge --silent --force --accept-source-agreements | Out-Null
+                    Invoke-Winget uninstall --id Microsoft.Edge --silent --force --accept-source-agreements | Out-Null
+                    Remove-WingetSourcePackage
                     Start-Sleep -Seconds 3
                 }
             }
@@ -3615,6 +3618,31 @@ function Test-WingetWorks {
     catch { return $false }
 }
 
+# ---------- winget: dejar todo como estaba ----------
+# La primera vez que se usa, winget instala en el perfil del usuario el paquete "Windows Package Manager Source (winget)"
+# (un índice de unos 9 MB que aparece en Configuración > Aplicaciones). Todo uso de winget pasa por Invoke-Winget, que
+# anota que se usó, y Remove-WingetSourcePackage lo quita después. Si en esta sesión no se usó winget, no hace nada.
+$script:WingetUsed = $false
+
+function Invoke-Winget {
+    $script:WingetUsed = $true
+    & winget @args
+    $code = $LASTEXITCODE
+    $global:LASTEXITCODE = $code   # quien llama lee $LASTEXITCODE para saber cómo terminó
+}
+
+function Remove-WingetSourcePackage {
+    if (-not $script:WingetUsed) { return }
+    try {
+        foreach ($p in @(Get-AppxPackage -Name '*Winget.Source*' -ErrorAction SilentlyContinue)) {
+            Remove-AppxPackage -Package $p.PackageFullName -ErrorAction Stop
+            Write-Log "  winget: se quitó el paquete de fuentes ($($p.Name))."
+        }
+        $script:WingetUsed = $false   # solo se da por limpio si no hubo error: si falló, se reintenta en el próximo punto de limpieza
+    }
+    catch { Write-Log "  winget: no se pudo quitar el paquete de fuentes: $($_.Exception.Message)" }
+}
+
 # Descarga un archivo mostrando avance y sin congelar la ventana
 function Save-WebFile([string]$Url, [string]$Path) {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -3697,7 +3725,7 @@ function Install-App($App) {
     if ($App.Winget -and (Test-WingetWorks)) {
         try {
             Write-Log '  Probando con winget...'
-            winget install -e --id $App.Winget --silent --accept-package-agreements --accept-source-agreements | Out-Null
+            Invoke-Winget install -e --id $App.Winget --silent --accept-package-agreements --accept-source-agreements | Out-Null
             if (& $App.Detect) { Write-Log "  $($App.Name) instalado (winget)."; return $true }
             Write-Log "    winget no pudo instalarlo (código $LASTEXITCODE)."
         }
@@ -4497,6 +4525,7 @@ function Update-ActivateStatus {
 # ==========================================================================================
 
 function Show-Done {
+    Remove-WingetSourcePackage   # fin del modo rápido: si se usó winget (programas, Edge, OneDrive), se quita lo que dejó
     [void](Update-ActivateStatus)
     Show-WizardPage 'Activate'
 }
@@ -4986,3 +5015,6 @@ $script:UiReady = $true
 Show-Page 'Optimizar'
 Write-Log 'Listo. Cada interruptor aplica o revierte el ajuste al instante.'
 [void]$script:window.ShowDialog()
+# Red de seguridad al cerrar la app (cubre el modo avanzado y cualquier camino que no pase por Show-Done)
+$script:UiReady = $false
+Remove-WingetSourcePackage
