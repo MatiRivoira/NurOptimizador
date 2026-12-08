@@ -796,6 +796,30 @@ $script:Tweaks = @'
     ]
   },
   {
+    "Id": "DisableHibernation",
+    "Category": "Rendimiento",
+    "Name": "Desactivar hibernación e Inicio rápido",
+    "Description": "Hibernar guarda tu sesión en el disco (el archivo hiberfil.sys, varios GB) y apaga la PC. Inicio rápido usa ese mismo archivo para arrancar un poco más rápido, pero el apagado no queda limpio. Este ajuste apaga las dos cosas y libera ese espacio. Suspender y Reiniciar no cambian. No lo uses en una notebook que dependa de hibernar.",
+    "Risk": "Medio",
+    "registry": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+        "Name": "HiberbootEnabled",
+        "Type": "DWord",
+        "Value": "0",
+        "OriginalValue": "1"
+      }
+    ],
+    "commands": {
+      "apply": "& powercfg.exe /h off; if ($LASTEXITCODE -ne 0) { throw 'powercfg no pudo desactivar la hibernación.' }",
+      "undo": "& powercfg.exe /h on; if ($LASTEXITCODE -ne 0) { throw 'powercfg no pudo reactivar la hibernación.' }",
+      "test": "$p = Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power' -ErrorAction SilentlyContinue; $f = Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power' -ErrorAction SilentlyContinue; ($p.HibernateEnabled -eq 0) -and ($f.HiberbootEnabled -eq 0)"
+    },
+    "Optional": true,
+    "OptionalGroup": "Energía y arranque",
+    "OptionalPage": "Optimizar"
+  },
+  {
     "Id": "DisableSecurityHealthTray",
     "Category": "Rendimiento",
     "Quick": true,
@@ -1271,13 +1295,6 @@ $script:Tweaks = @'
         "Type": "DWord",
         "Value": "0",
         "OriginalValue": "1"
-      },
-      {
-        "Path": "HKCU:\\Software\\Policies\\Microsoft\\Dsh",
-        "Name": "AllowNewsAndInterests",
-        "Type": "DWord",
-        "Value": "0",
-        "OriginalValue": "<RemoveEntry>"
       }
     ],
     "commands": {
