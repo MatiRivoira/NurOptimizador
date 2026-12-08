@@ -1055,6 +1055,29 @@
     "Quick": true
   },
   {
+    "Id": "DisableSnapBar",
+    "Category": "Interfaz",
+    "Name": "Quitar la barra de Snap Layouts al arrastrar",
+    "Description": "Desactiva la barra de diseños que aparece arriba de la pantalla cuando arrastrás una ventana hacia el borde superior. El ajuste de ventanas con Win+flechas y al arrastrar a los costados sigue funcionando igual. Reinicia el Explorador (la barra parpadea un instante). Si no se nota el cambio enseguida, cerrá sesión.",
+    "Risk": "Bajo",
+    "registry": [
+      {
+        "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "Name": "EnableSnapBar",
+        "Type": "DWord",
+        "Value": "0",
+        "OriginalValue": "<RemoveEntry>"
+      }
+    ],
+    "commands": {
+      "apply": "Restart-Explorer",
+      "undo": "Restart-Explorer"
+    },
+    "Optional": true,
+    "OptionalGroup": "Personalización",
+    "OptionalPage": "Personalizar"
+  },
+  {
     "Id": "DisableMouseAcceleration",
     "Category": "Interfaz",
     "Name": "Desactivar aceleración del mouse",
