@@ -112,6 +112,33 @@ $script:Tweaks = @'
     "Quick": true
   },
   {
+    "Id": "DisableCrossDeviceResume",
+    "Category": "Privacidad",
+    "Name": "Desactivar \"Reanudar\" entre dispositivos",
+    "Description": "Apaga la función Reanudar de Windows 11 (CrossDeviceResume), que te ofrece continuar en la PC lo que estabas haciendo en el celular o en otro equipo. Escribe la clave por usuario IsResumeAllowed y la política DisableCrossDeviceResume para todos los usuarios, y cierra el proceso si está abierto. No borra ni toca ningún archivo de SystemApps; se revierte desde acá o en Configuración > Aplicaciones > Reanudar.",
+    "Risk": "Bajo",
+    "registry": [
+      {
+        "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\CrossDeviceResume\\Configuration",
+        "Name": "IsResumeAllowed",
+        "Type": "DWord",
+        "Value": "0",
+        "OriginalValue": "<RemoveEntry>"
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Connectivity\\DisableCrossDeviceResume",
+        "Name": "value",
+        "Type": "DWord",
+        "Value": "1",
+        "OriginalValue": "<RemoveEntry>"
+      }
+    ],
+    "commands": {
+      "apply": "Stop-Process -Name CrossDeviceResume -Force -ErrorAction SilentlyContinue"
+    },
+    "Quick": true
+  },
+  {
     "Id": "DisableAdvertisingId",
     "Category": "Privacidad",
     "Name": "Desactivar ID de publicidad",
@@ -2859,7 +2886,7 @@ $script:AppDir     = Join-Path $env:LOCALAPPDATA 'NurOptimizador'
 $script:BackupFile = Join-Path $script:AppDir 'backup.clixml'
 $script:LogBox     = $null
 $script:UiReady    = $false
-$script:AppVersion = '2.2'   # se sube con cada cambio, así se ve si la app se actualizó
+$script:AppVersion = '2.3'   # se sube con cada cambio, así se ve si la app se actualizó
 
 # =====================================================================================================
 #  ZONA EDITABLE: PESTAÑA "COMANDOS"
@@ -4814,7 +4841,8 @@ function Start-QuickMode {
            "  - Quitar OneDrive, apps preinstaladas y características heredadas`n" +
            "  - Quitar IA de Windows, Edge y Office`n" +
            "  - Desanclar todo de la barra de tareas y del menú Inicio, y quitar Widgets`n" +
-           "  - Desactivar servicios como Escritorio remoto, zona móvil y administración de radio (modo avión)`n`n" +
+           "  - Desactivar servicios como Escritorio remoto, zona móvil y administración de radio (modo avión)`n" +
+           "  - Desactivar Reanudar (continuar en la PC lo que hacías en otros dispositivos)`n`n" +
            "Casi todo se puede revertir desde el modo avanzado, pero quitar apps y OneDrive no.`n`n¿Continuar?"
     if (-not (Show-NurConfirm -Title 'Modo rápido' -Message $msg -ConfirmText 'Aplicar')) { return }
     $script:WzProgTitle.Text = 'Optimizando tu PC...'

@@ -47,7 +47,7 @@ El script se relanza solo como **administrador** (te va a aparecer el aviso de U
 
 | Categoría | Ejemplos |
 |---|---|
-| **Privacidad** | Telemetría, historial de actividad, ID de publicidad, ubicación, Copilot y Recall, sugerencias y publicidad, Delivery Optimization |
+| **Privacidad** | Telemetría, historial de actividad, Reanudar entre dispositivos, ID de publicidad, ubicación, Copilot y Recall, sugerencias y publicidad, Delivery Optimization |
 | **IA** | Quitar la IA de Windows (apps, servicio y Recall) y desactivarla en Office |
 | **Rendimiento** | Game DVR, plan de energía Ultimate Performance, efectos visuales mínimos, HAGS, rutas largas |
 | **Servicios** | Servicios innecesarios, Xbox, SysMain (Superfetch), impresión |

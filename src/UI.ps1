@@ -686,7 +686,8 @@ function Start-QuickMode {
            "  - Quitar OneDrive, apps preinstaladas y características heredadas`n" +
            "  - Quitar IA de Windows, Edge y Office`n" +
            "  - Desanclar todo de la barra de tareas y del menú Inicio, y quitar Widgets`n" +
-           "  - Desactivar servicios como Escritorio remoto, zona móvil y administración de radio (modo avión)`n`n" +
+           "  - Desactivar servicios como Escritorio remoto, zona móvil y administración de radio (modo avión)`n" +
+           "  - Desactivar Reanudar (continuar en la PC lo que hacías en otros dispositivos)`n`n" +
            "Casi todo se puede revertir desde el modo avanzado, pero quitar apps y OneDrive no.`n`n¿Continuar?"
     if (-not (Show-NurConfirm -Title 'Modo rápido' -Message $msg -ConfirmText 'Aplicar')) { return }
     $script:WzProgTitle.Text = 'Optimizando tu PC...'

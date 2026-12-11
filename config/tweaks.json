@@ -101,6 +101,33 @@
     "Quick": true
   },
   {
+    "Id": "DisableCrossDeviceResume",
+    "Category": "Privacidad",
+    "Name": "Desactivar \"Reanudar\" entre dispositivos",
+    "Description": "Apaga la función Reanudar de Windows 11 (CrossDeviceResume), que te ofrece continuar en la PC lo que estabas haciendo en el celular o en otro equipo. Escribe la clave por usuario IsResumeAllowed y la política DisableCrossDeviceResume para todos los usuarios, y cierra el proceso si está abierto. No borra ni toca ningún archivo de SystemApps; se revierte desde acá o en Configuración > Aplicaciones > Reanudar.",
+    "Risk": "Bajo",
+    "registry": [
+      {
+        "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\CrossDeviceResume\\Configuration",
+        "Name": "IsResumeAllowed",
+        "Type": "DWord",
+        "Value": "0",
+        "OriginalValue": "<RemoveEntry>"
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Connectivity\\DisableCrossDeviceResume",
+        "Name": "value",
+        "Type": "DWord",
+        "Value": "1",
+        "OriginalValue": "<RemoveEntry>"
+      }
+    ],
+    "commands": {
+      "apply": "Stop-Process -Name CrossDeviceResume -Force -ErrorAction SilentlyContinue"
+    },
+    "Quick": true
+  },
+  {
     "Id": "DisableAdvertisingId",
     "Category": "Privacidad",
     "Name": "Desactivar ID de publicidad",
