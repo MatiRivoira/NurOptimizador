@@ -1,6 +1,6 @@
 # CLAUDE.md — NurOptimizador
 
-Fuente de verdad técnica para asistentes de IA y mantenedores. Documentación de usuario final: `README.md` (no duplicar acá). Verificado contra el código de la **v2.3** (`$script:AppVersion` en `src/Core.ps1`). **Si algo de este archivo contradice al código, manda el código: corregí este archivo en el mismo cambio.**
+Fuente de verdad técnica para asistentes de IA y mantenedores. Documentación de usuario final: `README.md` (no duplicar acá). Verificado contra el código de la **v2.5** (`$script:AppVersion` en `src/Core.ps1`). **Si algo de este archivo contradice al código, manda el código: corregí este archivo en el mismo cambio.**
 
 Idioma del proyecto: textos de usuario, logs y comentarios en **español rioplatense (voseo)**; identificadores en inglés (salvo nombres propios del dominio).
 
@@ -102,7 +102,7 @@ Restore → Mode ─ Avanzado → Enter-Advanced (Sidebar + ContentArea)
 
 ## 3. Esquema de `config/tweaks.json`
 
-**Formato:** array raíz de objetos; UTF-8 sin BOM; CRLF e indentación de 2 espacios; JSON estricto (sin comentarios ni comas finales). Barras invertidas duplicadas, comillas escapadas. Claves desconocidas se ignoran sin error. Estado a la v2.3: 48 entradas (33 `Quick`) — recontar si cambia.
+**Formato:** array raíz de objetos; UTF-8 sin BOM; CRLF e indentación de 2 espacios; JSON estricto (sin comentarios ni comas finales). Barras invertidas duplicadas, comillas escapadas. Claves desconocidas se ignoran sin error. Estado a la v2.3: 47 entradas (32 `Quick`) — recontar si cambia.
 
 | Campo | Tipo | Oblig. | Notas |
 |---|---|---|---|
@@ -150,7 +150,7 @@ Restore → Mode ─ Avanzado → Enter-Advanced (Sidebar + ContentArea)
 
 | Clase | Condición | Entradas actuales |
 |---|---|---|
-| Obligatorio Modo Rápido | `Quick: true` (sin `Optional`) | 28 tweaks + 5 acciones (`RemoveWindowsAI`, `UnpinTaskbarApps`, `RemoveBloatApps`, `RemoveOneDrive`, `RemoveLegacyFeatures`) |
+| Obligatorio Modo Rápido | `Quick: true` (sin `Optional`) | 27 tweaks + 5 acciones (`RemoveWindowsAI`, `UnpinTaskbarApps`, `RemoveBloatApps`, `RemoveOneDrive`, `RemoveLegacyFeatures`) |
 | Opcional del asistente | `Optional: true` + `OptionalPage` + `OptionalGroup` | `DisableHibernation, DisableXboxServices, DisableSysMain, DisablePrintSpooler, ClassicContextMenu, DisableSnapBar, HideShortcutArrow, HideSleepOption, RemoveGameBar` |
 | Solo avanzado | ninguno | `EnableLongPaths, CleanTempFiles, RepairSystem, ResetNetwork` |
 | Flujo de Edge (Id hardcodeado en UI) | ninguno | `DisableEdge`, `RemoveEdge` |

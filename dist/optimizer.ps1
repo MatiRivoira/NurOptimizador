@@ -381,7 +381,7 @@ $script:Tweaks = @'
     "Id": "DisableStoreSearch",
     "Category": "Privacidad",
     "Name": "Quitar sugerencias de la Store en la búsqueda",
-    "Description": "Saca las apps sugeridas de la Microsoft Store de los resultados de búsqueda de Windows. También apaga la búsqueda web y en la nube (Bing), de donde salen esas sugerencias. Hace falta reiniciar el Explorador o cerrar sesión para verlo.",
+    "Description": "Saca la sección Tienda y las apps sugeridas de la Microsoft Store de la búsqueda de Windows, y apaga la búsqueda web y en la nube (Bing). Además de las claves de registro bloquea el acceso a store.db, el archivo del que sale esa sección, porque en muchas compilaciones de Windows 11 la clave sola no alcanza. Reinicia el buscador y el Explorador para que se note enseguida (la barra parpadea un instante).",
     "Risk": "Bajo",
     "registry": [
       {
@@ -448,6 +448,10 @@ $script:Tweaks = @'
         "OriginalValue": "<RemoveEntry>"
       }
     ],
+    "commands": {
+      "apply": "Block-StoreSearchDb; Write-Log '  Reiniciando el buscador...'; Stop-Process -Name SearchHost,SearchApp,StartMenuExperienceHost -Force -ErrorAction SilentlyContinue; Restart-Explorer",
+      "undo": "Unblock-StoreSearchDb; Write-Log '  Reiniciando el buscador...'; Stop-Process -Name SearchHost,SearchApp,StartMenuExperienceHost -Force -ErrorAction SilentlyContinue; Restart-Explorer"
+    },
     "Quick": true
   },
   {
@@ -2886,7 +2890,7 @@ $script:AppDir     = Join-Path $env:LOCALAPPDATA 'NurOptimizador'
 $script:BackupFile = Join-Path $script:AppDir 'backup.clixml'
 $script:LogBox     = $null
 $script:UiReady    = $false
-$script:AppVersion = '2.3'   # se sube con cada cambio, así se ve si la app se actualizó
+$script:AppVersion = '2.4'   # se sube con cada cambio, así se ve si la app se actualizó
 
 # =====================================================================================================
 #  ZONA EDITABLE: PESTAÑA "COMANDOS"
@@ -3905,6 +3909,59 @@ function Disable-GameBarIntegration {
         Set-ItemProperty -Path "$root\shell\open\command" -Name '(default)' -Value $cmd
     }
     Write-Log '  Integración de Game Bar desactivada (sin avisos de ms-gamebar).'
+}
+
+# ---------- Sección "Tienda" de la búsqueda ----------
+# En Windows 11 la sección "Tienda" de la búsqueda sale de store.db (base de la app Microsoft Store). La clave
+# IsStoreSuggestionsEnabled solo se respeta en las compilaciones que ya recibieron el ajuste nuevo de Configuración
+# (24H2/25H2 desde la 9278); en el resto no hace nada. Negar el acceso a ese archivo funciona en cualquier compilación.
+function Get-StoreSearchDbPath {
+    return (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db')
+}
+
+function Test-StoreSearchDbBlocked {
+    $f = Get-StoreSearchDbPath
+    if (-not (Test-Path -LiteralPath $f)) { return $false }
+    try {
+        foreach ($ace in (Get-Acl -LiteralPath $f).Access) {
+            if ($ace.AccessControlType -ne 'Deny') { continue }
+            $sid = $ace.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier])
+            if ($sid.Value -eq 'S-1-1-0' -and (([int]$ace.FileSystemRights) -band 1)) { return $true }
+        }
+    } catch { }
+    return $false
+}
+
+function Block-StoreSearchDb {
+    $f = Get-StoreSearchDbPath
+    if (-not (Test-Path -LiteralPath $f)) {
+        Write-Log '  store.db no existe en este equipo (no hay sección Tienda), se omite'
+        return $true
+    }
+    if (Test-StoreSearchDbBlocked) { Write-Log '  store.db ya estaba bloqueado'; return $true }
+    try {
+        & icacls.exe $f /deny '*S-1-1-0:F' 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "icacls devolvió $LASTEXITCODE" }
+        Write-Log '  Acceso a store.db bloqueado (sección Tienda de la búsqueda)'
+        return $true
+    } catch {
+        Write-Log "  No se pudo bloquear store.db: $($_.Exception.Message)"
+        return $false
+    }
+}
+
+function Unblock-StoreSearchDb {
+    $f = Get-StoreSearchDbPath
+    if (-not (Test-Path -LiteralPath $f)) { return $true }
+    try {
+        & icacls.exe $f /remove:d '*S-1-1-0' 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "icacls devolvió $LASTEXITCODE" }
+        Write-Log '  Acceso a store.db restaurado'
+        return $true
+    } catch {
+        Write-Log "  No se pudo restaurar store.db: $($_.Exception.Message)"
+        return $false
+    }
 }
 
 
