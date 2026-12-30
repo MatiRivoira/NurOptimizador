@@ -442,6 +442,18 @@
     "Quick": true
   },
   {
+    "Id": "DisableStoreSearch",
+    "Category": "Debloat",
+    "Name": "Quitar recomendaciones de la Store en la búsqueda",
+    "Description": "La búsqueda de Windows deja de sugerir apps de la Microsoft Store. Bloquea los catálogos de búsqueda de la Store, así que puede afectar otras funciones de la Store. Se puede deshacer.",
+    "Risk": "Medio",
+    "commands": {
+      "apply": "Disable-StoreSearch",
+      "undo": "Enable-StoreSearch",
+      "test": "Test-StoreSearchDisabled"
+    }
+  },
+  {
     "Id": "DisableEdge",
     "Category": "Debloat",
     "Name": "Desactivar Microsoft Edge (sin desinstalarlo)",

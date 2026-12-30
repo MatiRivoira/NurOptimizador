@@ -54,7 +54,7 @@ El script se relanza solo como **administrador** (te va a aparecer el aviso de U
 | **Interfaz** | Menú contextual clásico, finalizar tarea con clic derecho, extensiones de archivo, sin aceleración del mouse, sin flecha en accesos directos |
 | **Barra de tareas y Menú Inicio** | Barra y menú limpios, sin recomendaciones, desanclar apps |
 | **Sonido** | Sin *ducking* en llamadas y sin sonido de inicio |
-| **Debloat** | Apps sugeridas, Bing en el menú Inicio, desactivar o quitar Microsoft Edge |
+| **Debloat** | Apps sugeridas, Bing en el menú Inicio, desactivar o quitar Microsoft Edge, recomendaciones de la Store en la búsqueda |
 | **Limpieza** | Archivos temporales, apps preinstaladas, OneDrive, características heredadas, Xbox Game Bar |
 | **Reparación** | DISM + SFC y reinicio de red |
 
